@@ -22,6 +22,13 @@ const STEPS = [
   ['Delivery and follow-up', 'We share shipment updates and close out the order with you.'],
 ];
 
+const SERVICE_IMG = {
+  'china-product-sourcing': 'quality-inspection.jpg', 'quality-control-inspection': 'quality-inspection.jpg', 'supplier-verification': 'factory-visit.jpg',
+  'warehouse-consolidation': 'hero-port.jpg', 'factory-visits-business-tours': 'factory-visit.jpg', 'trade-fair-market-assistance': 'factory-visit.jpg',
+  'export-shipping-coordination': 'hero-port.jpg', 'procurement-management': 'quality-inspection.jpg', 'china-business-representation': 'quality-inspection.jpg',
+  'ecommerce-marketplace-sourcing': 'factory-visit.jpg', 'customized-sourcing-projects': 'hero-port.jpg', 'oem-odm-private-label': 'quality-inspection.jpg',
+};
+
 const faqList = faqs.map((f) => ({ q: f.q, a: f.a.replace('{RESPONSE}', b.responseTime) }));
 
 function contactDetails() {
@@ -43,7 +50,7 @@ const serviceCard = (s) => h`<article class="card service-card">
   <a class="link-arrow" href="/services/${s.slug}">Learn more ${icon('arrow')}</a>
 </article>`;
 
-const productCard = (p) => h`<article class="card product-card">
+const productCard = (p) => h`<article class="card product-card pc pc-${p.slug}">
   <div class="card-icon alt">${icon(p.icon)}</div>
   <h3><a href="/products/${p.slug}">${p.title}</a></h3>
   <p>${p.desc}</p>
@@ -67,7 +74,7 @@ function heroArt() {
 // ---------------------------------------------------------------- HOME
 function home(ctx) {
   const body = h`
-<section class="hero"><div class="container hero-grid">
+<section class="hero hero-photo"><div class="container hero-grid">
   <div class="hero-copy">
     <p class="eyebrow">${b.name}</p>
     <h1>${b.tagline}</h1>
@@ -97,8 +104,8 @@ function home(ctx) {
 
 <section class="section"><div class="container">
   <div class="section-head"><p class="eyebrow dark">Products &amp; industries</p><h2>Featured sourcing categories</h2><p>We publish categories where we can identify capable suppliers and responsibly support product, export and destination-market requirements.</p></div>
-  <div class="grid grid-4">${products.map(productCard)}</div>
-  <p class="center"><a class="btn btn-primary" href="/products">View all categories</a></p>
+  <div class="grid grid-4">${products.slice(0, 8).map(productCard)}</div>
+  <p class="center"><a class="btn btn-primary" href="/products">View all ${products.length} categories</a></p>
 </div></section>
 
 <section class="section dark"><div class="container">
@@ -120,7 +127,7 @@ function home(ctx) {
 </div></section>
 
 <section class="section alt"><div class="container split">
-  <div class="split-art">${icon('factory', 'big')}</div>
+  <div class="split-art"><img src="/img/factory-visit.jpg" alt="Business visitors in safety gear touring a modern factory production line in China" loading="lazy" width="1024" height="768"></div>
   <div><p class="eyebrow dark">Factory visits &amp; business tours</p><h2>See your suppliers in person, with expert support</h2>
   <p>We build customised factory visit schedules, arrange manufacturer and supplier meetings, provide English-Chinese interpretation and assist at trade fairs and wholesale markets such as Canton Fair, Yiwu and Shenzhen.</p>
   <ul class="ticks"><li>Customized itineraries and local transport planning</li><li>Interpretation in supplier meetings</li><li>Trade fair and wholesale market assistance</li></ul>
@@ -150,6 +157,7 @@ function about() {
   const body = h`${pageHero('About Us', 'A China-based sourcing and export partner for international businesses.')}
 <section class="section"><div class="container prose-grid">
   <div class="prose">
+    <figure class="photo"><img src="/img/quality-inspection.jpg" alt="Quality inspector checking products before shipment" loading="lazy" width="1024" height="768"></figure>
     <h2>Our story</h2>
     <p>NEXOVA GLOBAL was created to make buying from China more straightforward. International buyers often struggle with language barriers, unclear specifications, supplier uncertainty and complicated logistics. We act as a reliable local partner who handles the China-side work and keeps you informed.</p>
     <h2>What we do</h2>
@@ -191,6 +199,7 @@ function servicePage(s) {
 <section class="section"><div class="container prose-grid">
   <div class="prose">
     <p class="lead-dark">${s.intro}</p>
+    ${SERVICE_IMG[s.slug] ? h`<figure class="photo"><img src="/img/${SERVICE_IMG[s.slug]}" alt="${s.title}" loading="lazy" width="1024" height="768"></figure>` : ''}
     <h2>What\u2019s included</h2>
     <ul class="ticks cols-2">${s.items.map((i) => h`<li>${i}</li>`)}</ul>
     <h2>Why it matters</h2>
@@ -248,6 +257,7 @@ function factoryVisits(ctx) {
     <p class="lead-dark">${svc.intro}</p>
     <h2>What we arrange</h2>
     <ul class="ticks cols-2">${svc.items.map((i) => h`<li>${i}</li>`)}</ul>
+    <figure class="photo"><img src="/img/factory-visit.jpg" alt="Visitors touring a factory floor" loading="lazy" width="1024" height="768"></figure>
     <h2>Trade fairs &amp; wholesale markets</h2>
     <p>We assist with Canton Fair visits, Yiwu market sourcing visits and Shenzhen electronics market visits, including exhibition planning, appointment coordination, supplier meeting support, and product comparison and follow-up.</p>
   </div>
@@ -363,3 +373,4 @@ function serverError() {
 }
 
 module.exports = { home, about, servicesIndex, servicePage, productsIndex, productPage, factoryVisits, howItWorks, marketsPage, insights, article, faqPage, contact, quote, thankYou, notFound, serverError };
+

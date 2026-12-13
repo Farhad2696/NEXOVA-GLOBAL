@@ -149,7 +149,8 @@ ${page.noindex ? raw('<meta name="robots" content="noindex, nofollow">') : raw('
 ${config.googleVerification ? h`<meta name="google-site-verification" content="${config.googleVerification}">` : ''}
 ${config.gaId ? h`<meta name="ga-id" content="${config.gaId}">` : ''}
 <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/css/style.css?v=1">
+<link rel="stylesheet" href="/css/style.css?v=2">
+<link rel="stylesheet" href="/css/categories.css?v=1">
 ${schemas.map((s) => raw(`<script type="application/ld+json">${JSON.stringify(s).replace(/</g, '\\u003c')}</script>`))}
 </head>
 <body>
@@ -178,3 +179,4 @@ function ctaBand(title = 'Ready to source from China with confidence?', text = '
 }
 
 module.exports = { layout, pageHero, ctaBand, whatsappUrl, logo };
+

@@ -4,7 +4,7 @@ const products = require('./data/products');
 const config = require('./config');
 
 const COUNTRIES = ['United States', 'Canada', 'United Kingdom', 'Ireland', 'Germany', 'France', 'Italy', 'Spain', 'Netherlands', 'Belgium', 'Luxembourg', 'Switzerland', 'Austria', 'Sweden', 'Norway', 'Denmark', 'Finland', 'Poland', 'Portugal', 'Greece', 'Czechia', 'Australia', 'New Zealand'];
-const CATEGORY_OPTIONS = [...products.map((p) => p.title), 'Other / not listed'];
+const CATEGORY_OPTIONS = products.map((p) => p.title);
 const SHIPPING = ['Not sure yet', 'Sea freight - FCL', 'Sea freight - LCL', 'Air freight', 'Express courier'];
 const TOPICS = ['General enquiry', 'Product sourcing', 'Supplier verification', 'Quality inspection', 'Export / shipping', 'Factory visit / tours', 'Partnership', 'Other'];
 
@@ -68,7 +68,7 @@ const SCHEMAS = {
       { name: 'product', col: 'product', label: 'Products / industries of interest', type: 'text', required: true, max: 200, wide: true },
       { name: 'city', col: 'city', label: 'Cities / markets to visit', type: 'text', max: 150, hint: 'e.g. Guangzhou, Shenzhen, Yiwu, Canton Fair' },
       { name: 'timeline', col: 'timeline', label: 'Preferred travel dates', type: 'text', required: true, max: 100 },
-      { name: 'support', type: 'checkboxes', label: 'Support needed', options: ['English-Chinese interpretation', 'Local transport', 'Supplier meeting arrangements', 'Trade fair / market assistance', 'Itinerary planning'], wide: true },
+      { name: 'support', type: 'checkboxes', label: 'Support needed', options: ['English-Chinese interpretation', 'Airport pickup', 'Hotel / residence booking', 'Halal food arrangements', 'Local transport', 'Supplier meeting arrangements', 'Trade fair / market assistance', 'Itinerary planning'], wide: true },
       { name: 'details', col: 'details', label: 'Goals and anything else we should know', type: 'textarea', max: 3000, rows: 5, wide: true },
       consent,
     ],

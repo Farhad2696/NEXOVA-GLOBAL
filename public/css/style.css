@@ -232,3 +232,18 @@ a.card:hover,.service-card:hover,.product-card:hover,.article-card:hover{transfo
 body{overflow-wrap:break-word}
 html,body{overflow-x:clip}
 
+
+/* Photo sections */
+.hero-photo{background:linear-gradient(90deg,rgba(8,23,44,.92) 0%,rgba(8,23,44,.72) 45%,rgba(8,23,44,.25) 100%),url('/img/hero-port.jpg') center/cover no-repeat,#0B1F3A;padding:7rem 0 6rem}
+.hero-photo .hero-grid{grid-template-columns:minmax(0,640px)}
+@media (max-width:900px){.hero-photo{background:linear-gradient(180deg,rgba(8,23,44,.85),rgba(8,23,44,.7)),url('/img/hero-port.jpg') 70% center/cover no-repeat,#0B1F3A;padding:3.5rem 0}}
+.split-art{overflow:hidden;padding:0;aspect-ratio:4/3}
+.split-art img{width:100%;height:100%;object-fit:cover;display:block}
+.photo{margin:0 0 1.8rem}
+.photo img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:var(--radius);box-shadow:var(--shadow);display:block}
+
+
+.hero-photo .hero-grid{grid-template-columns:1.1fr .9fr}
+.hero-photo .hero-art{filter:drop-shadow(0 10px 30px rgba(0,0,0,.45))}
+@media (max-width:900px){.hero-photo .hero-grid{grid-template-columns:1fr}}
+
