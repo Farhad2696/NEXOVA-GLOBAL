@@ -1,0 +1,25 @@
+{
+  "name": "nexova-global-website",
+  "version": "1.0.0",
+  "private": true,
+  "description": "NEXOVA GLOBAL - secure corporate website with RFQ, contact and factory-visit lead capture and admin panel",
+  "main": "server.js",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning server.js",
+    "setup": "node scripts/setup.js",
+    "hash-password": "node scripts/hash-password.js",
+    "test": "node --disable-warning=ExperimentalWarning scripts/smoke-test.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "compression": "^1.8.2",
+    "express": "^4.22.3",
+    "express-rate-limit": "^7.5.1",
+    "helmet": "^9.0.0",
+    "multer": "^2.5.0",
+    "nodemailer": "^10.6.6"
+  }
+}
