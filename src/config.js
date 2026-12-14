@@ -68,6 +68,16 @@ module.exports = {
     notifyTo: env('NOTIFY_TO', env('CONTACT_EMAIL', 'info@nexovaglobal.com')),
   },
 
+  // ---- Supabase (Database + Storage) ----
+  supabase: {
+    url: env('SUPABASE_URL').replace(/\/+$/, ''),
+    publishableKey: env('SUPABASE_PUBLISHABLE_KEY', env('SUPABASE_ANON_KEY')),
+    secretKey: env('SUPABASE_SECRET_KEY', env('SUPABASE_SERVICE_ROLE_KEY')),
+    serverEmail: env('SUPABASE_SERVER_EMAIL'),
+    serverPassword: env('SUPABASE_SERVER_PASSWORD'),
+    bucket: env('SUPABASE_STORAGE_BUCKET', 'inquiry-attachments'),
+  },
+
   // ---- Optional integrations ----
   gaId: /^G-[A-Z0-9]{4,}$/.test(env('GA_MEASUREMENT_ID')) ? env('GA_MEASUREMENT_ID') : '',
   turnstileSiteKey: env('TURNSTILE_SITE_KEY'),

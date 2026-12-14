@@ -42,9 +42,32 @@ const server = http.createServer(app).listen(0, async () => {
     ok('valid submission -> thank-you with ref', r.status === 303 && /^\/thank-you\?ref=NG-\d{6}-[A-Z2-9]{5}$/.test(loc), loc);
     const ty = await (await fetch(base + loc)).text(); ok('thank-you shows ref', ty.includes(loc.split('=')[1]));
     const db = require('../src/db');
-    const row = db.prepare('SELECT details FROM inquiries ORDER BY id DESC LIMIT 1').get();
-    ok('stored verbatim (output is escaped at render)', row.details.includes('<script>'));
-    db.prepare("DELETE FROM inquiries WHERE email = 'buyer@example.com'").run();
+    const row = await db.getLatestInquiryByEmail('buyer@example.com');
+    ok('stored verbatim in DB (output is escaped at render)', Boolean(row && row.details.includes('<script>')));
+    await db.deleteInquiriesByEmail('buyer@example.com');
+
+    // RFQ attachment upload + Storage verification
+    const qGet = await fetch(base + '/request-a-quote');
+    const qCookie = (qGet.headers.getSetCookie()[0] || cookie).split(';')[0];
+    const qHtml = await qGet.text();
+    const qCsrf = qHtml.match(/name="_csrf" value="([a-f0-9]+)"/)[1];
+    const qTs = qHtml.match(/name="_ts" value="([^"]+)"/)[1];
+    await new Promise((res) => setTimeout(res, 2600));
+    const fd = new FormData();
+    Object.entries({
+      _csrf: qCsrf, _ts: qTs, website: '', name: 'Storage Buyer', company: 'Test Co',
+      email: 'storage-test@example.com', phone: '+1 555 111 2222', country: 'Canada', city: 'Toronto',
+      product: 'Home & Kitchen', details: 'Storage test RFQ', quantity: '500 pcs', timeline: '45 days', consent: 'on',
+    }).forEach(([k, v]) => fd.append(k, v));
+    const pdfPayload = Buffer.concat([Buffer.from('%PDF-1.4\n'), Buffer.alloc(64, 66)]);
+    fd.append('attachment', new Blob([pdfPayload], { type: 'application/pdf' }), 'test-spec.pdf');
+    const qRes = await fetch(base + '/request-a-quote', { method: 'POST', redirect: 'manual', headers: { cookie: qCookie, origin: base }, body: fd });
+    ok('RFQ with PDF upload -> thank-you', qRes.status === 303 && /^\/thank-you\?ref=NG-/.test(qRes.headers.get('location') || ''));
+    const sRow = await db.getLatestInquiryByEmail('storage-test@example.com');
+    ok('attachment metadata stored in DB', Boolean(sRow && sRow.file_stored && sRow.file_name === 'test-spec.pdf'));
+    const dlBuf = sRow && sRow.file_stored ? await db.downloadAttachment(sRow.file_stored) : null;
+    ok('attachment downloaded from Storage matches bytes', Boolean(dlBuf && dlBuf.equals(pdfPayload)));
+    await db.deleteInquiriesByEmail('storage-test@example.com');
     const adm = await fetch(base + '/admin', { redirect: 'manual' }); ok('admin requires login', adm.status === 303);
     const csv = await fetch(base + '/admin/export.csv', { redirect: 'manual' }); ok('admin csv requires login', csv.status === 303);
     const trav = await fetch(base + '/..%2f..%2f.env'); ok('path traversal blocked', trav.status !== 200);

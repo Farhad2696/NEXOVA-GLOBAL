@@ -1,5 +1,4 @@
 'use strict';
-const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const express = require('express');
@@ -179,18 +178,32 @@ function formRoute(type) {
     let stored = null;
     if (fileInfo) {
       stored = crypto.randomBytes(16).toString('hex') + '.' + fileInfo.ext;
-      fs.writeFileSync(path.join(config.dataDir, 'uploads', stored), fileInfo.buf, { mode: 0o600 });
+      await db.uploadAttachment(stored, fileInfo.buf, fileInfo.ext);
     }
     let ref = null;
-    for (let i = 0; i < 5 && !ref; i++) {
-      const candidate = sec.makeRef();
-      try {
-        db.prepare(`INSERT INTO inquiries (ref, type, name, company, email, phone, country, city, product, details, quantity, budget, timeline, shipping, comments, extra, file_name, file_stored, file_size, ip_hash)
-          VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).run(candidate, type, ...DB_COLS.map((c) => row[c] ?? null), row.extra, fileInfo ? fileInfo.name : null, stored, fileInfo ? fileInfo.size : null, sec.ipHash(req));
-        ref = candidate;
-      } catch (e) { if (!/UNIQUE/i.test(String(e.message))) throw e; }
+    try {
+      for (let i = 0; i < 5 && !ref; i++) {
+        const candidate = sec.makeRef();
+        try {
+          const payload = {
+            ref: candidate,
+            type,
+            ...Object.fromEntries(DB_COLS.map((c) => [c, row[c] ?? null])),
+            extra: row.extra,
+            file_name: fileInfo ? fileInfo.name : null,
+            file_stored: stored,
+            file_size: fileInfo ? fileInfo.size : null,
+            ip_hash: sec.ipHash(req),
+          };
+          await db.insertInquiry(payload);
+          ref = candidate;
+        } catch (e) { if (e.code !== 'UNIQUE' && !/UNIQUE/i.test(String(e.message))) throw e; }
+      }
+      if (!ref) throw new Error('Could not allocate reference');
+    } catch (e) {
+      if (stored) await db.deleteAttachment(stored).catch(() => {});
+      throw e;
     }
-    if (!ref) throw new Error('Could not allocate reference');
     // Email is best-effort and must never block the visitor
     sendInquiryEmails({ ...row, ref, file_name: fileInfo && fileInfo.name }, schema.title).catch(() => {});
     res.redirect(303, `/thank-you?ref=${ref}`);
@@ -204,7 +217,7 @@ function formRoute(type) {
       return rerender(req, res, type, { values: validate(type, req.body || {}).values, errors: err.code === 'LIMIT_FILE_SIZE' ? { attachment: msg } : {}, formError: err.code === 'LIMIT_FILE_SIZE' ? null : msg }, 400);
     }));
   }
-  chain.push(handler);
+  chain.push((req, res, next) => Promise.resolve(handler(req, res)).catch(next));
   app.post(schema.path, ...chain);
 }
 ['quick', 'contact', 'visit', 'quote'].forEach(formRoute);

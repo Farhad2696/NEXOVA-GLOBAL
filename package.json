@@ -5,15 +5,16 @@
   "description": "NEXOVA GLOBAL - secure corporate website with RFQ, contact and factory-visit lead capture and admin panel",
   "main": "server.js",
   "engines": {
-    "node": ">=22.13"
+    "node": ">=20.12.0"
   },
   "scripts": {
-    "start": "node --disable-warning=ExperimentalWarning server.js",
+    "start": "node server.js",
     "setup": "node scripts/setup.js",
     "hash-password": "node scripts/hash-password.js",
-    "test": "node --disable-warning=ExperimentalWarning scripts/smoke-test.js"
+    "test": "node scripts/smoke-test.js"
   },
   "dependencies": {
+    "@supabase/supabase-js": "2.120.0",
     "bcryptjs": "^3.0.3",
     "compression": "^1.8.2",
     "express": "^4.22.3",

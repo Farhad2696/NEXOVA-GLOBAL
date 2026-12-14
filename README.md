@@ -10,7 +10,17 @@ npm run setup     # creates .env with strong secrets + admin password (shown onc
 npm start         # http://localhost:3000
 npm test          # automated smoke + security tests
 ```
-Requires Node.js 22.13+.
+Requires Node.js 20.12+.
+
+## Database & Storage (Supabase)
+
+All enquiries, admin sessions, login-attempt lockouts, and uploaded RFQ attachments are stored in **Supabase** (Postgres tables `inquiries`, `sessions`, `login_attempts` with strict Row-Level Security + private Storage bucket `inquiry-attachments`). Set `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, and `SUPABASE_SERVER_EMAIL` + `SUPABASE_SERVER_PASSWORD` (or `SUPABASE_SECRET_KEY`) in `.env` (or Vercel Environment Variables).
+
+## Deploying on Vercel
+
+1. Import the GitHub repository in Vercel (grant repository access if private).
+2. Add the environment variables from `.env` (`NODE_ENV=production`, `SITE_URL`, `SESSION_SECRET`, `ADMIN_USER`, `ADMIN_PASSWORD_HASH`, `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SERVER_EMAIL`, `SUPABASE_SERVER_PASSWORD`, and any contact/SMTP settings).
+3. Deploy — `vercel.json` and `api/index.js` route all dynamic pages and forms while serving `public/` from Vercel's CDN.
 
 ## What's included
 
@@ -46,13 +56,15 @@ Requires Node.js 22.13+.
 ## Project structure
 
 ```
+api/index.js         Vercel serverless entry point
+vercel.json          Vercel rewrite configuration
 server.js            Express app, routes, form handling
 src/config.js        Settings from .env
+src/db.js            Supabase Postgres + Storage repository (with offline fallback)
 src/security.js      CSRF, time-trap, upload checks, Turnstile
 src/forms.js         Form schemas, validation, rendering
 src/admin.js         Admin panel
 src/views/           Layout, pages, legal pages (auto-escaping templates)
 src/data/            Services, products, markets, FAQs, articles (edit content here)
 public/              CSS, JS, images
-data/                SQLite DB + uploads (created at runtime, private)
 ```
