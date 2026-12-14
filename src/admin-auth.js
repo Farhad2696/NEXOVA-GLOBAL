@@ -105,6 +105,32 @@ function consumeCredentialFlash(req, res) {
   }
 }
 
+/** AES-256-GCM encryption for Owner-viewable employee passwords (never stored in plaintext in DB). */
+function pwKey() {
+  return crypto.createHash('sha256').update('emp-pw-vault:' + config.sessionSecret).digest();
+}
+
+function encryptPassword(plain) {
+  const iv = crypto.randomBytes(12);
+  const cipher = crypto.createCipheriv('aes-256-gcm', pwKey(), iv);
+  const enc = Buffer.concat([cipher.update(String(plain), 'utf8'), cipher.final()]);
+  const tag = cipher.getAuthTag();
+  return Buffer.concat([iv, tag, enc]).toString('base64url');
+}
+
+function decryptPassword(token) {
+  if (!token || typeof token !== 'string') return null;
+  try {
+    const buf = Buffer.from(token, 'base64url');
+    if (buf.length < 29) return null;
+    const decipher = crypto.createDecipheriv('aes-256-gcm', pwKey(), buf.subarray(0, 12));
+    decipher.setAuthTag(buf.subarray(12, 28));
+    return Buffer.concat([decipher.update(buf.subarray(28)), decipher.final()]).toString('utf8');
+  } catch {
+    return null;
+  }
+}
+
 module.exports = {
   ROLE_LABELS,
   generatePassword,
@@ -113,4 +139,6 @@ module.exports = {
   canAccessInquiry,
   setCredentialFlash,
   consumeCredentialFlash,
+  encryptPassword,
+  decryptPassword,
 };

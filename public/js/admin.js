@@ -6,6 +6,28 @@
       e.preventDefault();
       return;
     }
+    var toggleBtn = e.target.closest('[data-toggle-pw]');
+    if (toggleBtn) {
+      var input = document.getElementById(toggleBtn.getAttribute('data-toggle-pw'));
+      if (input) {
+        var showing = input.type === 'text';
+        input.type = showing ? 'password' : 'text';
+        toggleBtn.textContent = showing ? 'Show' : 'Hide';
+      }
+      return;
+    }
+    var copyBtn = e.target.closest('[data-copy]');
+    if (copyBtn) {
+      var val = copyBtn.getAttribute('data-copy') || '';
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(val).then(function () {
+          var prev = copyBtn.textContent;
+          copyBtn.textContent = 'Copied!';
+          setTimeout(function () { copyBtn.textContent = prev; }, 1400);
+        });
+      }
+      return;
+    }
     var menuBtn = e.target.closest('#crm-menu-btn');
     var sidebar = document.getElementById('crm-sidebar');
     if (menuBtn && sidebar) {

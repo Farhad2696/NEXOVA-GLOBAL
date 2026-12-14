@@ -821,6 +821,7 @@ router.post('/employees', requireAuth, requireRoles('owner'), handlePhotoUpload,
   const username = await auth.generateUniqueUsername(data.full_name, requestedUsername);
   const plainPassword = auth.generatePassword();
   const password_hash = await bcrypt.hash(plainPassword, 12);
+  const password_enc = auth.encryptPassword(plainPassword);
 
   let photoStored = null;
   if (photoBuf) {
@@ -828,7 +829,7 @@ router.post('/employees', requireAuth, requireRoles('owner'), handlePhotoUpload,
     await db.uploadEmployeePhoto(photoStored, photoBuf, photoExt);
   }
   try {
-    const created = await db.createEmployee({ ...data, username, password_hash, photo_stored: photoStored });
+    const created = await db.createEmployee({ ...data, username, password_hash, password_enc, photo_stored: photoStored });
     await db.logActivity(req.session.username, 'created user', 'employee', created.id, `${created.full_name} (${auth.ROLE_LABELS[created.role]}, @${username})`);
     auth.setCredentialFlash(res, { name: created.full_name, role: auth.ROLE_LABELS[created.role], username, password: plainPassword });
     res.redirect(303, `/admin/employees/${created.id}`);
@@ -861,12 +862,13 @@ router.get('/employees/:id', requireAuth, requireRoles('owner'), wrap(async (req
   if (!emp) return res.status(404).send(page('Not found', h`<div class="panel"><p>Employee not found. <a href="/admin/employees">Back</a></p></div>`, req.session, 'employees'));
   const managers = allEmps.filter((e) => e.role === 'manager' || e.role === 'owner');
   const credFlash = auth.consumeCredentialFlash(req, res);
+  const savedPassword = auth.decryptPassword(emp.password_enc);
 
   const body = h`
 <p class="back-link"><a href="/admin/employees">&larr; Back to Team &amp; Users</a></p>
 ${credFlash ? h`<div class="cred-box" role="status">
-  <h2>One-Time Login Credentials Generated — Share Privately</h2>
-  <p>Send these credentials separately to <strong>${credFlash.name}</strong> (${credFlash.role}). For security, this password is <strong>shown only once</strong> and is not stored in plain text.</p>
+  <h2>Login Credentials Ready — Share Privately</h2>
+  <p>Send these credentials separately to <strong>${credFlash.name}</strong> (${credFlash.role}).</p>
   <div class="cred-grid">
     <div><span>Portal URL</span><code>${config.siteUrl}/admin/login</code></div>
     <div><span>Username</span><code>${credFlash.username}</code></div>
@@ -881,8 +883,24 @@ ${credFlash ? h`<div class="cred-box" role="status">
   <div>
     <form method="post" action="/admin/employees/${emp.id}/reset-password" class="panel stack-form"><input type="hidden" name="_csrf" value="${req.session.csrf}">
       <h2>Login Credentials</h2>
-      <p class="muted">Username: <code>${emp.username || 'Not assigned yet'}</code></p>
-      <button class="btn btn-accent btn-block" type="submit" data-confirm="Generate a new password for ${emp.full_name} and sign them out of all active sessions?">Generate / Reset Password</button>
+      <div class="cred-row">
+        <span class="muted">Username</span>
+        <div class="cred-val"><code>${emp.username || 'Not assigned yet'}</code>${emp.username ? h`<button type="button" class="btn btn-sm btn-ghost" data-copy="${emp.username}">Copy</button>` : ''}</div>
+      </div>
+      <div class="cred-row">
+        <span class="muted">Password</span>
+        ${savedPassword
+    ? h`<div class="cred-val">
+        <input type="password" id="emp-saved-pw" class="pw-display" value="${savedPassword}" readonly aria-label="Employee password">
+        <button type="button" class="btn btn-sm btn-ghost" data-toggle-pw="emp-saved-pw">Show</button>
+        <button type="button" class="btn btn-sm btn-ghost" data-copy="${savedPassword}">Copy</button>
+      </div>`
+    : h`<p class="muted small-note">Created before encrypted vault was enabled. Click <strong>Generate / Reset Password</strong> below to save &amp; view password here.</p>`}
+      </div>
+      <label>Set Custom Password (optional — leave blank to auto-generate)
+        <input type="text" name="custom_password" maxlength="100" autocomplete="new-password" placeholder="Leave blank for random 14-char password">
+      </label>
+      <button class="btn btn-accent btn-block" type="submit" data-confirm="Update password for ${emp.full_name} and sign them out of all active sessions?">Generate / Save New Password</button>
     </form>
     <div class="panel">
       <div class="panel-head"><h2>Assigned Tasks (${assigned.total})</h2><a href="/admin/inquiries?assigned=${emp.id}">Filter &rarr;</a></div>
@@ -947,11 +965,13 @@ router.post('/employees/:id/reset-password', requireAuth, requireRoles('owner'),
   const emp = await db.getEmployee(id);
   if (!emp) return res.sendStatus(404);
   const username = emp.username || await auth.generateUniqueUsername(emp.full_name, '');
-  const plainPassword = auth.generatePassword();
+  const custom = String(req.body.custom_password || '').trim().slice(0, 100);
+  const plainPassword = custom.length >= 6 ? custom : auth.generatePassword();
   const password_hash = await bcrypt.hash(plainPassword, 12);
-  await db.updateEmployee(id, { username, password_hash, login_enabled: true });
+  const password_enc = auth.encryptPassword(plainPassword);
+  await db.updateEmployee(id, { username, password_hash, password_enc, login_enabled: true });
   await db.deleteSessionsForEmployee(id);
-  await db.logActivity(req.session.username, 'reset password', 'employee', id, `Reset credentials for ${emp.full_name}`);
+  await db.logActivity(req.session.username, 'reset password', 'employee', id, `Updated credentials for ${emp.full_name}`);
   auth.setCredentialFlash(res, { name: emp.full_name, role: auth.ROLE_LABELS[emp.role || 'employee'], username, password: plainPassword });
   res.redirect(303, `/admin/employees/${id}`);
 }));
