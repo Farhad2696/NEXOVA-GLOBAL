@@ -1,9 +1,9 @@
 ﻿/* Category card backgrounds: drop photos in public/img/cat/<slug>.jpg - cards fall back to the navy gradient if a photo is missing. */
 .pc{position:relative;overflow:hidden;color:#e8f0fa;border:0;min-height:300px;background:linear-gradient(160deg,#12305a,#0B1F3A);isolation:isolate}
 .pc::before{content:"";position:absolute;inset:0;z-index:-1;background-size:cover;background-position:center;transition:transform .5s}
-.pc::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(8,23,44,.55) 0%,rgba(8,23,44,.9) 70%)}
+.pc::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(8,23,44,.32) 0%,rgba(8,23,44,.72) 55%,rgba(8,23,44,.88) 100%)}
 .pc:hover::before{transform:scale(1.06)}
-.pc h3 a,.pc h3{color:#fff}.pc p{color:#d5e1f0}.pc .link-arrow{color:var(--accent)}.pc .card-icon{background:rgba(20,184,196,.95)}
+.pc h3 a,.pc h3{color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.55)}.pc p{color:#e6eef8;text-shadow:0 1px 4px rgba(0,0,0,.5)}.pc .link-arrow{color:var(--accent)}.pc .card-icon{background:rgba(20,184,196,.95)}
 .pc-luggage-travel-products::before{background-image:url('/img/cat/luggage-travel-products.jpg')}
 .pc-electronics-technology-accessories::before{background-image:url('/img/cat/electronics-technology-accessories.jpg')}
 .pc-home-kitchen::before{background-image:url('/img/cat/home-kitchen.jpg')}

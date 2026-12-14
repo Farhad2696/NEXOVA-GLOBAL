@@ -23,10 +23,10 @@ const STEPS = [
 ];
 
 const SERVICE_IMG = {
-  'china-product-sourcing': 'quality-inspection.jpg', 'quality-control-inspection': 'quality-inspection.jpg', 'supplier-verification': 'factory-visit.jpg',
-  'warehouse-consolidation': 'hero-port.jpg', 'factory-visits-business-tours': 'factory-visit.jpg', 'trade-fair-market-assistance': 'factory-visit.jpg',
-  'export-shipping-coordination': 'hero-port.jpg', 'procurement-management': 'quality-inspection.jpg', 'china-business-representation': 'quality-inspection.jpg',
-  'ecommerce-marketplace-sourcing': 'factory-visit.jpg', 'customized-sourcing-projects': 'hero-port.jpg', 'oem-odm-private-label': 'quality-inspection.jpg',
+  'china-product-sourcing': 'business-meeting.jpg', 'quality-control-inspection': 'quality-inspection.jpg', 'supplier-verification': 'factory-visit.jpg',
+  'warehouse-consolidation': 'warehouse-cargo.jpg', 'factory-visits-business-tours': 'factory-visit.jpg', 'trade-fair-market-assistance': 'market-yiwu.jpg',
+  'export-shipping-coordination': 'hero-port.jpg', 'procurement-management': 'business-meeting.jpg', 'china-business-representation': 'business-meeting.jpg',
+  'ecommerce-marketplace-sourcing': 'market-yiwu.jpg', 'customized-sourcing-projects': 'warehouse-cargo.jpg', 'oem-odm-private-label': 'quality-inspection.jpg',
 };
 
 const faqList = faqs.map((f) => ({ q: f.q, a: f.a.replace('{RESPONSE}', b.responseTime) }));
@@ -157,7 +157,7 @@ function about() {
   const body = h`${pageHero('About Us', 'A China-based sourcing and export partner for international businesses.')}
 <section class="section"><div class="container prose-grid">
   <div class="prose">
-    <figure class="photo"><img src="/img/quality-inspection.jpg" alt="Quality inspector checking products before shipment" loading="lazy" width="1024" height="768"></figure>
+    <figure class="photo"><img src="/img/business-meeting.jpg" alt="International buyers reviewing product samples in a meeting" loading="lazy" width="1024" height="768"></figure>
     <h2>Our story</h2>
     <p>NEXOVA GLOBAL was created to make buying from China more straightforward. International buyers often struggle with language barriers, unclear specifications, supplier uncertainty and complicated logistics. We act as a reliable local partner who handles the China-side work and keeps you informed.</p>
     <h2>What we do</h2>
@@ -233,6 +233,7 @@ function productPage(p) {
   const body = h`${pageHero(p.title, 'Sourcing support for ' + p.title.toLowerCase() + ' from China.', [['Products', '/products']])}
 <section class="section"><div class="container prose-grid">
   <div class="prose">
+    <figure class="photo"><img src="/img/cat/${p.slug}.jpg" alt="${p.title}" loading="lazy" width="1024" height="768"></figure>
     <h2>Typical products</h2><p>${p.desc}</p>
     <h2>How we can help</h2>
     <ul class="ticks"><li>Identify and shortlist capable manufacturers</li><li>Compare quotations, MOQs and lead times</li><li>Coordinate samples, OEM/ODM development and private label</li><li>Arrange supplier verification and quality inspection</li><li>Coordinate export documents and shipping through qualified providers</li></ul>
