@@ -411,17 +411,35 @@ if (useSupabase) {
     // ---------- Auth Sessions & Lockouts ----------
     async getSession(hashedId) {
       const client = await ensureClient();
-      const { data, error } = await client.from('sessions').select('id, csrf, expires_at').eq('id', hashedId).maybeSingle();
+      const { data, error } = await client
+        .from('sessions')
+        .select('id, csrf, expires_at, employee_id, username, role, department, full_name')
+        .eq('id', hashedId)
+        .maybeSingle();
       if (error || !data) return null;
-      return { id: data.id, csrf: data.csrf, expires_at: new Date(data.expires_at).getTime() };
+      return {
+        id: data.id,
+        csrf: data.csrf,
+        expires_at: new Date(data.expires_at).getTime(),
+        employee_id: data.employee_id || null,
+        username: data.username || 'admin',
+        role: data.role || 'owner',
+        department: data.department || null,
+        full_name: data.full_name || data.username || 'Owner',
+      };
     },
 
-    async createSession(hashedId, csrf, expiresAtMs) {
+    async createSession(hashedId, csrf, expiresAtMs, userMeta = {}) {
       const client = await ensureClient();
       const { error } = await client.from('sessions').insert({
         id: hashedId,
         csrf,
         expires_at: new Date(expiresAtMs).toISOString(),
+        employee_id: userMeta.employee_id || null,
+        username: userMeta.username || 'admin',
+        role: userMeta.role || 'owner',
+        department: userMeta.department || null,
+        full_name: userMeta.full_name || userMeta.username || 'Owner',
       });
       if (error) throw new Error('DB createSession failed: ' + error.message);
     },
@@ -476,6 +494,7 @@ if (useSupabase) {
       await client.from('inquiries').delete().eq('email', email);
     },
   };
+  require('./db-erp')(repo, { ensureClient, bucket, normRow });
 } else if (process.env.VERCEL) {
   const missing = async () => {
     throw new Error('Supabase is not configured on Vercel yet. Add SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, SUPABASE_SERVER_EMAIL and SUPABASE_SERVER_PASSWORD in Vercel Settings -> Environment Variables.');
