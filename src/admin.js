@@ -11,7 +11,7 @@ const sec = require('./security');
 const router = express.Router();
 const SESSION_MS = 8 * 60 * 60 * 1000;
 const STATUSES = ['new', 'in-progress', 'quoted', 'won', 'closed', 'spam'];
-const DUMMY_HASH = bcrypt.hashSync('dummy-password-for-timing', 12);
+const DUMMY_HASH = '$2b$12$kOdJiQkmvv2u6crOQkifXuNXzzn9D3eemBe1mt5Y6nNpMiX8vqO6C';
 const wrap = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
 
 router.use((req, res, next) => {
@@ -56,7 +56,8 @@ const loginLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 20, standardHe
 // ---------- login / logout ----------
 const loginForm = (csrf, error) => page('Sign in', h`<section class="login"><h1>Staff sign in</h1>
 ${error ? h`<p class="alert" role="alert">${error}</p>` : ''}
-${config.adminPasswordHash ? '' : h`<p class="alert">Admin is disabled: set ADMIN_PASSWORD_HASH (run <code>npm run setup</code>).</p>`}
+${config.adminPasswordHash ? '' : h`<p class="alert">Admin is disabled: set <code>ADMIN_PASSWORD_HASH</code> in Environment Variables.</p>`}
+${db.mode === 'unconfigured' ? h`<p class="alert">Database is not connected yet: add <code>SUPABASE_URL</code>, <code>SUPABASE_PUBLISHABLE_KEY</code>, <code>SUPABASE_SERVER_EMAIL</code>, and <code>SUPABASE_SERVER_PASSWORD</code> in Vercel Environment Variables.</p>` : ''}
 <form method="post" action="/admin/login" autocomplete="off"><input type="hidden" name="_csrf" value="${csrf}">
 <label>Username<input name="username" required maxlength="64" autocomplete="username"></label>
 <label>Password<input type="password" name="password" required maxlength="200" autocomplete="current-password"></label>

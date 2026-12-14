@@ -246,8 +246,34 @@ if (useSupabase) {
       await client.from('inquiries').delete().eq('email', email);
     },
   };
+} else if (process.env.VERCEL) {
+  // Serverless environment without SUPABASE_URL configured yet: do not touch read-only disk or crash at cold start
+  const missing = async () => {
+    throw new Error('Supabase is not configured on Vercel yet. Add SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, SUPABASE_SERVER_EMAIL and SUPABASE_SERVER_PASSWORD in Vercel Settings -> Environment Variables.');
+  };
+  repo = {
+    mode: 'unconfigured',
+    uploadAttachment: missing,
+    downloadAttachment: missing,
+    deleteAttachment: async () => {},
+    insertInquiry: missing,
+    listInquiries: missing,
+    getInquiry: missing,
+    updateInquiry: missing,
+    deleteInquiry: missing,
+    exportInquiries: missing,
+    getSession: async () => null,
+    createSession: missing,
+    deleteSession: async () => {},
+    getLoginAttempt: missing,
+    recordLoginFail: missing,
+    clearLoginAttempt: async () => {},
+    cleanupExpired: async () => {},
+    getLatestInquiryByEmail: missing,
+    deleteInquiriesByEmail: async () => {},
+  };
 } else {
-  // Local offline fallback (only used when SUPABASE_URL is not configured)
+  // Local offline fallback (only used locally when SUPABASE_URL is not configured)
   const { DatabaseSync } = require('node:sqlite');
   const uploadDir = path.join(config.dataDir, 'uploads');
   fs.mkdirSync(uploadDir, { recursive: true });

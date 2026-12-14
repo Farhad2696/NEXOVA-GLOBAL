@@ -7,19 +7,32 @@ const crypto = require('crypto');
 try { process.loadEnvFile(path.join(__dirname, '..', '.env')); } catch { /* .env optional */ }
 
 const env = (k, d = '') => (process.env[k] === undefined || process.env[k] === '' ? d : process.env[k]);
-const isProd = env('NODE_ENV') === 'production';
+const isVercel = Boolean(process.env.VERCEL);
+const isProd = env('NODE_ENV') === 'production' || isVercel;
 
 let sessionSecret = env('SESSION_SECRET');
 if (!sessionSecret || sessionSecret.length < 32) {
-  if (isProd) {
+  if (isVercel) {
+    sessionSecret = crypto
+      .createHash('sha256')
+      .update('nexova-vercel|' + (env('SUPABASE_SERVER_PASSWORD') || env('VERCEL_PROJECT_ID') || env('VERCEL_URL') || 'nexova'))
+      .digest('hex');
+    console.warn('WARN: SESSION_SECRET (min 32 chars) is not set in Vercel Environment Variables; using derived fallback. Add SESSION_SECRET in Vercel Settings -> Environment Variables.');
+  } else if (isProd) {
     console.error('FATAL: SESSION_SECRET (min 32 chars) must be set in production. Run "npm run setup".');
     process.exit(1);
+  } else {
+    sessionSecret = crypto.randomBytes(32).toString('hex');
+    console.warn('WARN: SESSION_SECRET not set - using a temporary secret. Run "npm run setup".');
   }
-  sessionSecret = crypto.randomBytes(32).toString('hex');
-  console.warn('WARN: SESSION_SECRET not set - using a temporary secret. Run "npm run setup".');
 }
 
-const siteUrl = env('SITE_URL', 'http://localhost:3000').replace(/\/+$/, '');
+const defaultSiteUrl = env('VERCEL_PROJECT_PRODUCTION_URL')
+  ? 'https://' + env('VERCEL_PROJECT_PRODUCTION_URL')
+  : env('VERCEL_URL')
+    ? 'https://' + env('VERCEL_URL')
+    : 'http://localhost:3000';
+const siteUrl = env('SITE_URL', defaultSiteUrl).replace(/\/+$/, '');
 
 module.exports = {
   isProd,
