@@ -22,7 +22,7 @@ const articles = require('./src/data/articles');
 const app = express();
 app.disable('x-powered-by');
 app.set('trust proxy', /^\d+$/.test(config.trustProxy) ? parseInt(config.trustProxy, 10) : config.trustProxy === 'true' ? true : false);
-app.set('etag', 'strong');
+app.set('etag', false);
 
 // ---------- HTTPS enforcement ----------
 if (config.forceHttps) {

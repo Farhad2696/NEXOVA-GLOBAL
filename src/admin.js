@@ -15,18 +15,19 @@ const DUMMY_HASH = '$2b$12$kOdJiQkmvv2u6crOQkifXuNXzzn9D3eemBe1mt5Y6nNpMiX8vqO6C
 const wrap = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
 
 router.use((req, res, next) => {
-  res.set({ 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow' });
+  res.set({ 'Cache-Control': 'no-store, no-cache, must-revalidate', 'Pragma': 'no-cache', 'X-Robots-Tag': 'noindex, nofollow' });
+  res.removeHeader('ETag');
   next();
 });
 
 // ---------- helpers ----------
 function page(title, content, session) {
   return h`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex, nofollow"><title>${title} | NEXOVA Admin</title><link rel="icon" href="/img/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/css/admin.css"><script src="/js/admin.js" defer></script></head>
-<body><header class="ad-head"><strong>NEXOVA GLOBAL &middot; Admin</strong>
+<meta name="robots" content="noindex, nofollow"><title>${title} | NEXOVA Admin</title><link rel="icon" href="/img/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/css/admin.css?v=2"><script src="/js/admin.js?v=2" defer></script></head>
+<body><header class="adm-topbar"><strong>NEXOVA GLOBAL &middot; Admin</strong>
 ${session ? h`<nav><a href="/admin">Enquiries</a><a href="/admin/export.csv">Export CSV</a><a href="/" target="_blank" rel="noopener">View site</a>
 <form method="post" action="/admin/logout" class="inline"><input type="hidden" name="_csrf" value="${session.csrf}"><button type="submit" class="linkbtn">Log out</button></form></nav>` : ''}</header>
-<main class="ad-main">${content}</main></body></html>`.s;
+<main class="adm-shell">${content}</main></body></html>`.s;
 }
 
 async function getSession(req) {
