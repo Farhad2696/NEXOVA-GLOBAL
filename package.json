@@ -5,7 +5,7 @@
   "description": "NEXOVA GLOBAL - secure corporate website with RFQ, contact and factory-visit lead capture and admin panel",
   "main": "server.js",
   "engines": {
-    "node": "22.x"
+    "node": ">=20"
   },
   "scripts": {
     "start": "node server.js",
