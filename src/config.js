@@ -41,7 +41,7 @@ module.exports = {
   trustProxy: env('TRUST_PROXY', isProd ? '1' : '0'),
   forceHttps: env('FORCE_HTTPS', isProd ? 'true' : 'false') === 'true',
   sessionSecret,
-  adminUser: env('ADMIN_USER', 'admin'),
+  adminUser: env('ADMIN_USER', 'farhad2696'),
   adminPasswordHash: env('ADMIN_PASSWORD_HASH'),
   dataDir: path.join(__dirname, '..', 'data'),
   uploadMaxBytes: 5 * 1024 * 1024,
