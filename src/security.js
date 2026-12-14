@@ -98,6 +98,12 @@ function checkUpload(file) {
   return ext;
 }
 
+const IMAGE_EXTS = new Set(['jpg', 'jpeg', 'png', 'webp']);
+function checkImageUpload(file) {
+  const ext = checkUpload(file);
+  return ext && IMAGE_EXTS.has(ext) ? ext : null;
+}
+
 const makeRef = () => {
   const d = new Date();
   const ymd = `${String(d.getUTCFullYear()).slice(2)}${String(d.getUTCMonth() + 1).padStart(2, '0')}${String(d.getUTCDate()).padStart(2, '0')}`;
@@ -106,4 +112,4 @@ const makeRef = () => {
   return `NG-${ymd}-${s}`;
 };
 
-module.exports = { parseCookies, cookieBase, csrfToken, verifyCsrf, issueTs, checkTs, sameOrigin, ipHash, verifyTurnstile, checkUpload, makeRef, safeEq, hmac };
+module.exports = { parseCookies, cookieBase, csrfToken, verifyCsrf, issueTs, checkTs, sameOrigin, ipHash, verifyTurnstile, checkUpload, checkImageUpload, makeRef, safeEq, hmac };

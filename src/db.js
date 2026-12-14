@@ -328,8 +328,30 @@ if (useSupabase) {
 
     async deleteEmployee(id) {
       const client = await ensureClient();
+      const { data } = await client.from('employees').select('photo_stored').eq('id', id).maybeSingle();
+      if (data && data.photo_stored) await repo.deleteEmployeePhoto(data.photo_stored);
       const { error } = await client.from('employees').delete().eq('id', id);
       if (error) throw new Error('DB deleteEmployee failed: ' + error.message);
+    },
+
+    async uploadEmployeePhoto(storedName, buffer, ext) {
+      const client = await ensureClient();
+      const contentType = MIME_BY_EXT[ext] || 'image/jpeg';
+      const { error } = await client.storage.from(bucket).upload('employees/' + storedName, buffer, { contentType, upsert: false });
+      if (error) throw new Error('Employee photo upload failed: ' + error.message);
+    },
+
+    async downloadEmployeePhoto(storedName) {
+      const client = await ensureClient();
+      const { data, error } = await client.storage.from(bucket).download('employees/' + storedName);
+      if (error || !data) return null;
+      return Buffer.from(await data.arrayBuffer());
+    },
+
+    async deleteEmployeePhoto(storedName) {
+      if (!storedName || !/^[a-f0-9]{32}\.(jpg|jpeg|png|webp)$/.test(storedName)) return;
+      const client = await ensureClient();
+      await client.storage.from(bucket).remove(['employees/' + storedName]);
     },
 
     async getEmployeeOpenCounts() {
@@ -463,6 +485,7 @@ if (useSupabase) {
     uploadAttachment: missing, downloadAttachment: missing, deleteAttachment: async () => {},
     insertInquiry: missing, listInquiries: missing, getInquiry: missing, updateInquiry: missing, deleteInquiry: missing, exportInquiries: missing,
     listEmployees: missing, getEmployee: missing, createEmployee: missing, updateEmployee: missing, deleteEmployee: missing, getEmployeeOpenCounts: async () => ({}),
+    uploadEmployeePhoto: missing, downloadEmployeePhoto: missing, deleteEmployeePhoto: async () => {},
     logActivity: async () => {}, listActivity: async () => [], getDashboardAnalytics: missing,
     getSession: async () => null, createSession: missing, deleteSession: async () => {},
     getLoginAttempt: missing, recordLoginFail: missing, clearLoginAttempt: async () => {}, cleanupExpired: async () => {},
@@ -481,7 +504,7 @@ if (useSupabase) {
       id INTEGER PRIMARY KEY AUTOINCREMENT, created_at TEXT NOT NULL DEFAULT (datetime('now')),
       full_name TEXT NOT NULL, email TEXT, phone TEXT, job_title TEXT,
       department TEXT NOT NULL DEFAULT 'Other', status TEXT NOT NULL DEFAULT 'active',
-      hire_date TEXT, location TEXT, languages TEXT, notes TEXT
+      hire_date TEXT, location TEXT, languages TEXT, notes TEXT, photo_stored TEXT
     );
     CREATE TABLE IF NOT EXISTS inquiries (
       id INTEGER PRIMARY KEY AUTOINCREMENT, ref TEXT NOT NULL UNIQUE, type TEXT NOT NULL,
@@ -544,15 +567,33 @@ if (useSupabase) {
     },
     async getEmployee(id) { return sqlite.prepare('SELECT * FROM employees WHERE id = ?').get(id) || null; },
     async createEmployee(e) {
-      const cols = ['full_name', 'email', 'phone', 'job_title', 'department', 'status', 'hire_date', 'location', 'languages', 'notes'];
+      const cols = ['full_name', 'email', 'phone', 'job_title', 'department', 'status', 'hire_date', 'location', 'languages', 'notes', 'photo_stored'];
       const r = sqlite.prepare(`INSERT INTO employees (${cols.join(',')}) VALUES (${cols.map(() => '?').join(',')})`).run(...cols.map((c) => e[c] ?? null));
       return sqlite.prepare('SELECT * FROM employees WHERE id = ?').get(Number(r.lastInsertRowid));
     },
     async updateEmployee(id, e) {
-      const cols = ['full_name', 'email', 'phone', 'job_title', 'department', 'status', 'hire_date', 'location', 'languages', 'notes'];
+      const cols = ['full_name', 'email', 'phone', 'job_title', 'department', 'status', 'hire_date', 'location', 'languages', 'notes', 'photo_stored'];
       sqlite.prepare(`UPDATE employees SET ${cols.map((c) => `${c} = ?`).join(', ')} WHERE id = ?`).run(...cols.map((c) => e[c] ?? null), id);
     },
-    async deleteEmployee(id) { sqlite.prepare('DELETE FROM employees WHERE id = ?').run(id); },
+    async deleteEmployee(id) {
+      const r = sqlite.prepare('SELECT photo_stored FROM employees WHERE id = ?').get(id);
+      if (r && r.photo_stored) await repo.deleteEmployeePhoto(r.photo_stored);
+      sqlite.prepare('DELETE FROM employees WHERE id = ?').run(id);
+    },
+    async uploadEmployeePhoto(storedName, buffer) {
+      const dir = path.join(uploadDir, 'employees');
+      fs.mkdirSync(dir, { recursive: true });
+      fs.writeFileSync(path.join(dir, storedName), buffer, { mode: 0o600 });
+    },
+    async downloadEmployeePhoto(storedName) {
+      const p = path.join(uploadDir, 'employees', storedName);
+      return fs.existsSync(p) ? fs.readFileSync(p) : null;
+    },
+    async deleteEmployeePhoto(storedName) {
+      if (storedName && /^[a-f0-9]{32}\.(jpg|jpeg|png|webp)$/.test(storedName)) {
+        fs.rmSync(path.join(uploadDir, 'employees', storedName), { force: true });
+      }
+    },
     async getEmployeeOpenCounts() {
       const rows = sqlite.prepare("SELECT assigned_to, COUNT(*) c FROM inquiries WHERE assigned_to IS NOT NULL AND status NOT IN ('won','closed','spam') GROUP BY assigned_to").all();
       return Object.fromEntries(rows.map((r) => [r.assigned_to, r.c]));

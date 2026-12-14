@@ -2,6 +2,7 @@
 const crypto = require('crypto');
 const express = require('express');
 const bcrypt = require('bcryptjs');
+const multer = require('multer');
 const rateLimit = require('express-rate-limit');
 const config = require('./config');
 const db = require('./db');
@@ -16,6 +17,30 @@ const STATUS_LABELS = { new: 'New', 'in-progress': 'In Progress', quoted: 'Quote
 const PRIORITIES = ['low', 'normal', 'high', 'urgent'];
 const DEPARTMENTS = ['Sourcing', 'Sales', 'Quality Control', 'Logistics', 'Operations', 'Management', 'Support', 'Other'];
 const EMP_STATUSES = ['active', 'on-leave', 'inactive'];
+const PHOTO_MIME = { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp' };
+const photoUpload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 2 * 1024 * 1024, files: 1, fields: 30, fieldSize: 16 * 1024 },
+}).single('photo');
+const handlePhotoUpload = (req, res, next) => photoUpload(req, res, (err) => {
+  if (!err) return next();
+  req.uploadError = err.code === 'LIMIT_FILE_SIZE' ? 'Profile picture must be 2 MB or smaller.' : 'Could not process profile picture.';
+  req.body = req.body || {};
+  next();
+});
+
+function empInitials(name) {
+  const parts = String(name || '?').trim().split(/\s+/).filter(Boolean);
+  return ((parts[0] ? parts[0][0] : '') + (parts.length > 1 ? parts[parts.length - 1][0] : '')).toUpperCase() || '?';
+}
+
+function empAvatar(e, large = false) {
+  const cls = large ? 'avatar avatar-lg' : 'avatar';
+  if (e && e.id && e.photo_stored) {
+    return h`<img class="${cls}" src="/admin/employees/${e.id}/photo?v=${e.photo_stored.slice(0, 8)}" alt="${e.full_name || 'Employee'}" width="${large ? 72 : 36}" height="${large ? 72 : 36}">`;
+  }
+  return h`<span class="${cls} avatar-init" aria-hidden="true">${empInitials(e && e.full_name)}</span>`;
+}
 const DUMMY_HASH = '$2b$12$kOdJiQkmvv2u6crOQkifXuNXzzn9D3eemBe1mt5Y6nNpMiX8vqO6C';
 const wrap = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
 
@@ -35,13 +60,13 @@ const NAV_ITEMS = [
 function page(title, content, session, activeNav = '') {
   if (!session) {
     return h`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex, nofollow"><title>${title} | NEXOVA Admin</title><link rel="icon" href="/img/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/css/admin.css?v=3"><script src="/js/admin.js?v=3" defer></script></head>
+<meta name="robots" content="noindex, nofollow"><title>${title} | NEXOVA Admin</title><link rel="icon" href="/img/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/css/admin.css?v=4"><script src="/js/admin.js?v=3" defer></script></head>
 <body class="auth-body"><header class="adm-topbar"><strong>NEXOVA GLOBAL &middot; Admin</strong></header>
 <main class="adm-shell">${content}</main></body></html>`.s;
   }
 
   return h`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex, nofollow"><title>${title} | NEXOVA Admin</title><link rel="icon" href="/img/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/css/admin.css?v=3"><script src="/js/admin.js?v=3" defer></script></head>
+<meta name="robots" content="noindex, nofollow"><title>${title} | NEXOVA Admin</title><link rel="icon" href="/img/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/css/admin.css?v=4"><script src="/js/admin.js?v=3" defer></script></head>
 <body class="crm-body">
 <div class="crm-layout">
   <aside class="crm-sidebar" id="crm-sidebar">
@@ -298,7 +323,7 @@ router.get('/inquiries', requireAuth, wrap(async (req, res) => {
       <td>${r.name}<br><small>${r.company || r.email}</small></td>
       <td>${r.country || ''}</td>
       <td>${r.product || ''}</td>
-      <td>${r.assigned_to && empMap[r.assigned_to] ? h`<a href="/admin/employees/${r.assigned_to}">${empMap[r.assigned_to].full_name}</a>` : h`<span class="muted">Unassigned</span>`}</td>
+      <td>${r.assigned_to && empMap[r.assigned_to] ? h`<a class="emp-inline" href="/admin/employees/${r.assigned_to}">${empAvatar(empMap[r.assigned_to])}<span>${empMap[r.assigned_to].full_name}</span></a>` : h`<span class="muted">Unassigned</span>`}</td>
       <td><span class="badge p-${r.priority || 'normal'}">${r.priority || 'normal'}</span></td>
       <td><small>${r.follow_up_date || '—'}</small></td>
       <td><span class="badge s-${r.status}">${r.status}</span></td>
@@ -417,8 +442,17 @@ function parseEmployee(body) {
 function employeeFormView(emp, actionUrl, csrf, errors = []) {
   return h`
   ${errors.length ? h`<div class="alert">${errors.join(' ')}</div>` : ''}
-  <form method="post" action="${actionUrl}" class="emp-form">
+  <form method="post" action="${actionUrl}" enctype="multipart/form-data" class="emp-form">
     <input type="hidden" name="_csrf" value="${csrf}">
+    <div class="photo-field">
+      ${empAvatar(emp, true)}
+      <div class="photo-controls">
+        <label>Profile Picture (JPG, PNG, WebP &middot; max 2 MB)
+          <input type="file" name="photo" accept=".jpg,.jpeg,.png,.webp">
+        </label>
+        ${emp && emp.photo_stored ? h`<label class="check-inline"><input type="checkbox" name="remove_photo" value="1"> Remove current photo</label>` : ''}
+      </div>
+    </div>
     <div class="form-grid-2">
       <label>Full Name *<input name="full_name" value="${emp.full_name || ''}" required maxlength="120" placeholder="e.g. Li Wei"></label>
       <label>Job Title / Role<input name="job_title" value="${emp.job_title || ''}" maxlength="120" placeholder="e.g. Senior Sourcing Specialist"></label>
@@ -471,7 +505,7 @@ router.get('/employees', requireAuth, wrap(async (req, res) => {
   <div class="tablewrap"><table><thead><tr><th>Name</th><th>Role / Department</th><th>Contact</th><th>Location &amp; Languages</th><th>Open Enquiries</th><th>Status</th></tr></thead><tbody>
   ${employees.length
     ? employees.map((e) => h`<tr>
-      <td><a href="/admin/employees/${e.id}"><strong>${e.full_name}</strong></a>${e.hire_date ? h`<br><small>Joined ${e.hire_date}</small>` : ''}</td>
+      <td><div class="emp-cell">${empAvatar(e)}<div><a href="/admin/employees/${e.id}"><strong>${e.full_name}</strong></a>${e.hire_date ? h`<br><small>Joined ${e.hire_date}</small>` : ''}</div></div></td>
       <td>${e.job_title || '—'}<br><small>${e.department}</small></td>
       <td>${e.email ? h`<a href="mailto:${e.email}">${e.email}</a>` : '—'}${e.phone ? h`<br><small>${e.phone}</small>` : ''}</td>
       <td>${e.location || '—'}${e.languages ? h`<br><small>${e.languages}</small>` : ''}</td>
@@ -491,16 +525,48 @@ router.get('/employees/new', requireAuth, (req, res) => {
   res.send(page('Add Employee', body, req.session, 'employees'));
 });
 
-router.post('/employees', requireAuth, requireCsrf, wrap(async (req, res) => {
+router.post('/employees', requireAuth, handlePhotoUpload, requireCsrf, wrap(async (req, res) => {
   const { errors, data } = parseEmployee(req.body);
+  if (req.uploadError) errors.push(req.uploadError);
+  let photoBuf = null; let photoExt = null;
+  if (req.file) {
+    photoExt = sec.checkImageUpload(req.file);
+    if (!photoExt) errors.push('Invalid image file. Only JPG, PNG, and WebP are allowed.');
+    else photoBuf = req.file.buffer;
+  }
   if (errors.length) {
     const body = h`<p class="back-link"><a href="/admin/employees">&larr; Back to Team Directory</a></p>
 <div class="panel narrow-panel"><h2>Add New Employee</h2>${employeeFormView(data, '/admin/employees', req.session.csrf, errors)}</div>`;
     return res.status(422).send(page('Add Employee', body, req.session, 'employees'));
   }
-  const created = await db.createEmployee(data);
-  await db.logActivity(config.adminUser, 'created', 'employee', created.id, `${created.full_name} (${created.department})`);
-  res.redirect(303, `/admin/employees/${created.id}`);
+  let photoStored = null;
+  if (photoBuf) {
+    photoStored = crypto.randomBytes(16).toString('hex') + '.' + photoExt;
+    await db.uploadEmployeePhoto(photoStored, photoBuf, photoExt);
+  }
+  try {
+    const created = await db.createEmployee({ ...data, photo_stored: photoStored });
+    await db.logActivity(config.adminUser, 'created', 'employee', created.id, `${created.full_name} (${created.department})`);
+    res.redirect(303, `/admin/employees/${created.id}`);
+  } catch (e) {
+    if (photoStored) await db.deleteEmployeePhoto(photoStored).catch(() => {});
+    throw e;
+  }
+}));
+
+router.get('/employees/:id/photo', requireAuth, wrap(async (req, res) => {
+  const emp = await db.getEmployee(parseInt(req.params.id, 10) || 0);
+  if (!emp || !emp.photo_stored || !/^[a-f0-9]{32}\.(jpg|jpeg|png|webp)$/.test(emp.photo_stored)) return res.sendStatus(404);
+  const buf = await db.downloadEmployeePhoto(emp.photo_stored);
+  if (!buf) return res.sendStatus(404);
+  const ext = emp.photo_stored.split('.').pop();
+  res.set({
+    'Content-Type': PHOTO_MIME[ext] || 'image/jpeg',
+    'Content-Length': String(buf.length),
+    'Cache-Control': 'private, max-age=3600',
+    'X-Content-Type-Options': 'nosniff',
+  });
+  res.send(buf);
 }));
 
 router.get('/employees/export.csv', requireAuth, wrap(async (req, res) => {
@@ -542,15 +608,41 @@ router.get('/employees/:id', requireAuth, wrap(async (req, res) => {
   res.send(page(emp.full_name, body, req.session, 'employees'));
 }));
 
-router.post('/employees/:id', requireAuth, requireCsrf, wrap(async (req, res) => {
+router.post('/employees/:id', requireAuth, handlePhotoUpload, requireCsrf, wrap(async (req, res) => {
   const id = parseInt(req.params.id, 10) || 0;
+  const existing = await db.getEmployee(id);
+  if (!existing) return res.sendStatus(404);
   const { errors, data } = parseEmployee(req.body);
+  if (req.uploadError) errors.push(req.uploadError);
+  let photoBuf = null; let photoExt = null;
+  if (req.file) {
+    photoExt = sec.checkImageUpload(req.file);
+    if (!photoExt) errors.push('Invalid image file. Only JPG, PNG, and WebP are allowed.');
+    else photoBuf = req.file.buffer;
+  }
   if (errors.length) {
     const body = h`<p class="back-link"><a href="/admin/employees">&larr; Back to Team Directory</a></p>
-<div class="panel narrow-panel"><h2>Edit Employee Profile</h2>${employeeFormView(data, `/admin/employees/${id}`, req.session.csrf, errors)}</div>`;
+<div class="panel narrow-panel"><h2>Edit Employee Profile</h2>${employeeFormView({ ...existing, ...data }, `/admin/employees/${id}`, req.session.csrf, errors)}</div>`;
     return res.status(422).send(page('Edit Employee', body, req.session, 'employees'));
   }
-  await db.updateEmployee(id, data);
+  let nextPhoto = existing.photo_stored || null;
+  let newUploaded = null;
+  if (photoBuf) {
+    newUploaded = crypto.randomBytes(16).toString('hex') + '.' + photoExt;
+    await db.uploadEmployeePhoto(newUploaded, photoBuf, photoExt);
+    nextPhoto = newUploaded;
+  } else if (req.body.remove_photo === '1') {
+    nextPhoto = null;
+  }
+  try {
+    await db.updateEmployee(id, { ...data, photo_stored: nextPhoto });
+    if (existing.photo_stored && existing.photo_stored !== nextPhoto) {
+      await db.deleteEmployeePhoto(existing.photo_stored).catch(() => {});
+    }
+  } catch (e) {
+    if (newUploaded) await db.deleteEmployeePhoto(newUploaded).catch(() => {});
+    throw e;
+  }
   await db.logActivity(config.adminUser, 'updated', 'employee', id, `${data.full_name} (${data.department}, ${data.status})`);
   res.redirect(303, `/admin/employees/${id}`);
 }));
