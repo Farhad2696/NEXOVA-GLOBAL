@@ -142,14 +142,18 @@ router.get('/', requireAuth, wrap(async (req, res) => {
     const qs = new URLSearchParams(req.query).toString();
     return res.redirect(302, '/admin/inquiries' + (qs ? '?' + qs : ''));
   }
+  const flashMsg = req.cookies && req.cookies.ng_flash ? String(req.cookies.ng_flash).slice(0, 240) : '';
+  if (flashMsg) res.clearCookie('ng_flash', { path: '/admin' });
+  const banner = flashMsg ? h`<div class="flash-ok" role="status">${flashMsg}</div>` : '';
+
   const [data, settings] = await Promise.all([db.getRoleDashboard(req.session), db.getSettings()]);
   if (req.session.role === 'owner') {
-    return res.send(page('Owner Dashboard', views.renderOwnerDashboard(data, settings.default_currency || 'USD'), req.session, 'dashboard'));
+    return res.send(page('Owner Dashboard', h`${banner}${views.renderOwnerDashboard(data, settings.default_currency || 'USD')}`, req.session, 'dashboard'));
   }
   if (req.session.role === 'manager') {
-    return res.send(page('Manager Dashboard', views.renderManagerDashboard(data), req.session, 'dashboard'));
+    return res.send(page('Manager Dashboard', h`${banner}${views.renderManagerDashboard(data)}`, req.session, 'dashboard'));
   }
-  res.send(page('My Dashboard', views.renderEmployeeDashboard(data), req.session, 'dashboard'));
+  res.send(page('My Dashboard', h`${banner}${views.renderEmployeeDashboard(data)}`, req.session, 'dashboard'));
 }));
 
 // ---------- ENQUIRIES & TASKS (/admin/inquiries) ----------
@@ -512,7 +516,8 @@ router.post('/inquiries/:id/quotations', requireAuth, handleDocUpload, requireCs
     file_stored,
   });
   await db.logActivity(req.session.username, 'submitted quotation', 'inquiry', id, `Supplier: ${supplier_name}`);
-  res.redirect(303, `/admin/inquiries/${id}`);
+  res.cookie('ng_flash', `Supplier quotation for "${supplier_name}" (Project ${r.ref}) was submitted successfully for review.`, { ...sec.cookieBase(), sameSite: 'strict', maxAge: 60 * 1000, path: '/admin' });
+  res.redirect(303, '/admin');
 }));
 
 router.post('/quotations/:id/review', requireAuth, requireRoles('owner', 'manager'), requireCsrf, wrap(async (req, res) => {
