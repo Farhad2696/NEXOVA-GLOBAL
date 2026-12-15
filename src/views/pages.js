@@ -130,10 +130,10 @@ function home(ctx) {
 <section class="section"><div class="container">
   <div class="section-head"><p class="eyebrow dark">Why NEXOVA GLOBAL</p><h2>What you can expect when working with us</h2></div>
   <div class="grid grid-4">
-    <div class="card"><div class="card-icon">${icon('pin')}</div><h3>Local presence</h3><p>A team on the ground in China for supplier meetings, checks and follow-up.</p></div>
-    <div class="card"><div class="card-icon">${icon('chat')}</div><h3>Language support</h3><p>Clear English-Chinese communication with factories and partners.</p></div>
-    <div class="card"><div class="card-icon">${icon('users')}</div><h3>Supplier coordination</h3><p>One point of contact across suppliers, inspectors and logistics providers.</p></div>
-    <div class="card"><div class="card-icon">${icon('eye')}</div><h3>Transparent communication</h3><p>Roles, fees and responsibilities confirmed in writing before work starts.</p></div>
+    <div class="card service-card"><div class="svc-media"><img src="/img/svc/factory-visits-business-tours.jpg" alt="Local team on the ground in China" loading="lazy" width="640" height="360"><div class="card-icon">${icon('pin')}</div></div><div class="svc-body"><h3>Local presence</h3><p>A team on the ground in China for supplier meetings, checks and follow-up.</p></div></div>
+    <div class="card service-card"><div class="svc-media"><img src="/img/svc/china-business-representation.jpg" alt="English and Chinese bilingual business communication" loading="lazy" width="640" height="360"><div class="card-icon">${icon('chat')}</div></div><div class="svc-body"><h3>Language support</h3><p>Clear English-Chinese communication with factories and partners.</p></div></div>
+    <div class="card service-card"><div class="svc-media"><img src="/img/svc/warehouse-consolidation.jpg" alt="Coordinating suppliers, inspectors and cargo" loading="lazy" width="640" height="360"><div class="card-icon">${icon('users')}</div></div><div class="svc-body"><h3>Supplier coordination</h3><p>One point of contact across suppliers, inspectors and logistics providers.</p></div></div>
+    <div class="card service-card"><div class="svc-media"><img src="/img/svc/procurement-management.jpg" alt="Transparent written agreements and communication" loading="lazy" width="640" height="360"><div class="card-icon">${icon('eye')}</div></div><div class="svc-body"><h3>Transparent communication</h3><p>Roles, fees and responsibilities confirmed in writing before work starts.</p></div></div>
   </div>
 </div></section>
 
