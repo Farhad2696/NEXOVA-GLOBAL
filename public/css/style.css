@@ -247,3 +247,14 @@ html,body{overflow-x:clip}
 .hero-photo .hero-art{filter:drop-shadow(0 10px 30px rgba(0,0,0,.45))}
 @media (max-width:900px){.hero-photo .hero-grid{grid-template-columns:1fr}}
 
+
+/* Service cards with top photo header */
+.service-card{padding:0;overflow:hidden}
+.svc-media{position:relative;aspect-ratio:16/9;overflow:hidden;background:linear-gradient(135deg,var(--navy),var(--navy-3))}
+.svc-media img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .45s ease}
+.service-card:hover .svc-media img{transform:scale(1.06)}
+.svc-media::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,31,58,.08) 30%,rgba(11,31,58,.52) 100%);pointer-events:none}
+.svc-media .card-icon{position:absolute;left:1.25rem;bottom:1rem;margin:0;width:44px;height:44px;border-radius:12px;z-index:1;box-shadow:0 6px 18px rgba(0,0,0,.28);border:2px solid rgba(255,255,255,.2)}
+.svc-media .card-icon .icon{width:22px;height:22px}
+.svc-body{padding:1.4rem 1.5rem 1.5rem;display:flex;flex-direction:column;flex:1}
+

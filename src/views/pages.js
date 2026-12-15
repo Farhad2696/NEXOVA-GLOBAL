@@ -44,10 +44,15 @@ function contactDetails() {
 }
 
 const serviceCard = (s) => h`<article class="card service-card">
-  <div class="card-icon">${icon(s.icon)}</div>
-  <h3><a href="/services/${s.slug}">${s.title}</a></h3>
-  <p>${s.short}</p>
-  <a class="link-arrow" href="/services/${s.slug}">Learn more ${icon('arrow')}</a>
+  <div class="svc-media">
+    <img src="/img/svc/${s.slug}.jpg" alt="${s.title}" loading="lazy" width="640" height="360">
+    <div class="card-icon">${icon(s.icon)}</div>
+  </div>
+  <div class="svc-body">
+    <h3><a href="/services/${s.slug}">${s.title}</a></h3>
+    <p>${s.short}</p>
+    <a class="link-arrow" href="/services/${s.slug}">Learn more ${icon('arrow')}</a>
+  </div>
 </article>`;
 
 const productCard = (p) => h`<article class="card product-card pc pc-${p.slug}">
@@ -199,7 +204,7 @@ function servicePage(s) {
 <section class="section"><div class="container prose-grid">
   <div class="prose">
     <p class="lead-dark">${s.intro}</p>
-    ${SERVICE_IMG[s.slug] ? h`<figure class="photo"><img src="/img/${SERVICE_IMG[s.slug]}" alt="${s.title}" loading="lazy" width="1024" height="768"></figure>` : ''}
+    <figure class="photo"><img src="/img/svc/${s.slug}.jpg" alt="${s.title}" loading="lazy" width="1024" height="768"></figure>
     <h2>What\u2019s included</h2>
     <ul class="ticks cols-2">${s.items.map((i) => h`<li>${i}</li>`)}</ul>
     <h2>Why it matters</h2>
