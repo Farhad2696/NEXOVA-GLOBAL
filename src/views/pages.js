@@ -147,7 +147,7 @@ function home(ctx) {
 
 <section class="section"><div class="container">
   <div class="section-head"><p class="eyebrow dark">Markets we serve</p><h2>Supporting buyers across North America, Europe and Oceania</h2></div>
-  <div class="grid grid-4">${markets.regions.map((r) => h`<div class="card"><div class="card-icon alt">${icon('globe')}</div><h3>${r.name}</h3><p>${r.countries.slice(0, 5).join(', ')}${r.countries.length > 5 ? ' and more' : ''}</p></div>`)}</div>
+  <div class="grid grid-4">${markets.regions.map((r) => h`<div class="card service-card"><div class="svc-media"><img src="/img/mkt/${r.img}" alt="${r.name}" loading="lazy" width="640" height="360"><div class="card-icon alt">${icon('globe')}</div></div><div class="svc-body"><h3>${r.name}</h3><p>${r.countries.slice(0, 5).join(', ')}${r.countries.length > 5 ? ' and more' : ''}</p></div></div>`)}</div>
   <p class="note center">${markets.disclaimer}</p>
 </div></section>
 
@@ -297,9 +297,9 @@ ${ctaBand('Start with step one', 'Submit your enquiry and we will guide you thro
 function marketsPage() {
   const body = h`${pageHero('Markets We Serve', 'Supporting international buyers in North America, the UK & Ireland, Europe and Oceania.')}
 <section class="section"><div class="container">
-  <div class="grid grid-2">${markets.regions.map((r) => h`<article class="card market-card"><div class="card-icon alt">${icon('globe')}</div><h2 class="h3">${r.name}</h2>
+  <div class="grid grid-2">${markets.regions.map((r) => h`<article class="card service-card market-card"><div class="svc-media"><img src="/img/mkt/${r.img}" alt="${r.name}" loading="lazy" width="800" height="450"><div class="card-icon alt">${icon('globe')}</div></div><div class="svc-body"><h2 class="h3">${r.name}</h2>
     <p class="tags">${r.countries.map((c) => h`<span>${c}</span>`)}</p>
-    <ul class="ticks">${r.points.map((p) => h`<li>${p}</li>`)}</ul></article>`)}</div>
+    <ul class="ticks">${r.points.map((p) => h`<li>${p}</li>`)}</ul></div></article>`)}</div>
   <p class="note">${markets.disclaimer}</p>
 </div></section>
 ${ctaBand('Tell us your destination market', 'We will confirm what we can support for your product and country.')}`;
