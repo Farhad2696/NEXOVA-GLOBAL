@@ -116,7 +116,13 @@ function home(ctx) {
 <section class="section dark"><div class="container">
   <div class="section-head light"><p class="eyebrow">How it works</p><h2>From enquiry to delivery in five clear stages</h2></div>
   <ol class="steps steps-5">
-    ${['Tell us what you need', 'Supplier search', 'Compare and sample', 'Order and quality checks', 'Shipment coordination'].map((s, i) => h`<li><span class="step-n">${i + 1}</span><h3>${s}</h3></li>`)}
+    ${[
+    ['Tell us what you need', 'step-1'],
+    ['Supplier search', 'step-2'],
+    ['Compare and sample', 'step-3'],
+    ['Order and quality checks', 'step-4'],
+    ['Shipment coordination', 'step-5'],
+  ].map(([s, cls], i) => h`<li class="step-card ${cls}"><span class="step-n">${i + 1}</span><h3>${s}</h3></li>`)}
   </ol>
   <p class="center"><a class="btn btn-outline-light" href="/how-it-works">See the full process</a></p>
 </div></section>

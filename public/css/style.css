@@ -258,3 +258,16 @@ html,body{overflow-x:clip}
 .svc-media .card-icon .icon{width:22px;height:22px}
 .svc-body{padding:1.4rem 1.5rem 1.5rem;display:flex;flex-direction:column;flex:1}
 
+
+/* How It Works 5-stage photo cards */
+.step-card{position:relative;overflow:hidden;min-height:190px;display:flex;flex-direction:column;align-items:center;justify-content:center;isolation:isolate;border:1px solid rgba(255,255,255,.18)!important}
+.step-card::before{content:"";position:absolute;inset:0;z-index:-2;background-size:cover;background-position:center;transition:transform .45s ease}
+.step-card::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(8,23,44,.52) 0%,rgba(8,23,44,.86) 100%)}
+.step-card:hover::before{transform:scale(1.07)}
+.step-card h3{text-shadow:0 1px 6px rgba(0,0,0,.6)}
+.step-1::before{background-image:url('/img/svc/procurement-management.jpg')}
+.step-2::before{background-image:url('/img/svc/china-product-sourcing.jpg')}
+.step-3::before{background-image:url('/img/svc/oem-odm-private-label.jpg')}
+.step-4::before{background-image:url('/img/svc/quality-control-inspection.jpg')}
+.step-5::before{background-image:url('/img/svc/export-shipping-coordination.jpg')}
+
