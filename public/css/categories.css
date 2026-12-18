@@ -1,75 +1,346 @@
 ﻿/* Category card backgrounds: drop photos in public/img/cat/<slug>.jpg - cards fall back to the navy gradient if a photo is missing. */
-.pc{position:relative;overflow:hidden;color:#e8f0fa;border:0;min-height:300px;background:linear-gradient(160deg,#12305a,#0B1F3A);isolation:isolate}
-.pc::before{content:"";position:absolute;inset:0;z-index:-1;background-size:cover;background-position:center;transition:transform .5s}
-.pc::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(8,23,44,.32) 0%,rgba(8,23,44,.72) 55%,rgba(8,23,44,.88) 100%)}
-.pc:hover::before{transform:scale(1.06)}
-.pc h3 a,.pc h3{color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.55)}.pc p{color:#e6eef8;text-shadow:0 1px 4px rgba(0,0,0,.5)}.pc .link-arrow{color:var(--accent)}.pc .card-icon{background:rgba(20,184,196,.95)}
-.pc-luggage-travel-products::before{background-image:url('/img/cat/luggage-travel-products.jpg')}
-.pc-electronics-technology-accessories::before{background-image:url('/img/cat/electronics-technology-accessories.jpg')}
-.pc-home-kitchen::before{background-image:url('/img/cat/home-kitchen.jpg')}
-.pc-fashion-lifestyle::before{background-image:url('/img/cat/fashion-lifestyle.jpg')}
-.pc-industrial-machinery-equipment::before{background-image:url('/img/cat/industrial-machinery-equipment.jpg')}
-.pc-automotive-accessories::before{background-image:url('/img/cat/automotive-accessories.jpg')}
-.pc-solar-lighting-electrical::before{background-image:url('/img/cat/solar-lighting-electrical.jpg')}
-.pc-construction-building-materials::before{background-image:url('/img/cat/construction-building-materials.jpg')}
-.pc-beauty-personal-care-accessories::before{background-image:url('/img/cat/beauty-personal-care-accessories.jpg')}
-.pc-toys-baby-kids::before{background-image:url('/img/cat/toys-baby-kids.jpg')}
-.pc-packaging-printing::before{background-image:url('/img/cat/packaging-printing.jpg')}
-.pc-hospitality-commercial-supplies::before{background-image:url('/img/cat/hospitality-commercial-supplies.jpg')}
-.pc-pet-supplies::before{background-image:url('/img/cat/pet-supplies.jpg')}
-.pc-sports-fitness::before{background-image:url('/img/cat/sports-fitness.jpg')}
-.pc-furniture-home-furnishing::before{background-image:url('/img/cat/furniture-home-furnishing.jpg')}
-.pc-textiles-fabrics::before{background-image:url('/img/cat/textiles-fabrics.jpg')}
-.pc-gifts-promotional-products::before{background-image:url('/img/cat/gifts-promotional-products.jpg')}
-.pc-office-stationery::before{background-image:url('/img/cat/office-stationery.jpg')}
-.pc-garden-outdoor::before{background-image:url('/img/cat/garden-outdoor.jpg')}
-.pc-safety-workwear::before{background-image:url('/img/cat/safety-workwear.jpg')}
-.pc-agricultural-equipment::before{background-image:url('/img/cat/agricultural-equipment.jpg')}
-.pc-medical-healthcare-supplies::before{background-image:url('/img/cat/medical-healthcare-supplies.jpg')}
-.pc-other-products::before{background-image:url('/img/cat/other-products.jpg')}
+.pc {
+    position: relative;
+    overflow: hidden;
+    color: #e8f0fa;
+    border: 0;
+    min-height: 300px;
+    background: linear-gradient(160deg, #12305a, #0B1F3A);
+    isolation: isolate
+}
+
+.pc::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-size: cover;
+    background-position: center;
+    transition: transform .5s
+}
+
+.pc::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(180deg, rgba(8, 23, 44, .32) 0%, rgba(8, 23, 44, .72) 55%, rgba(8, 23, 44, .88) 100%)
+}
+
+.pc:hover::before {
+    transform: scale(1.06)
+}
+
+.pc h3 a,
+.pc h3 {
+    color: #fff;
+    text-shadow: 0 1px 6px rgba(0, 0, 0, .55)
+}
+
+.pc p {
+    color: #e6eef8;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, .5)
+}
+
+.pc .link-arrow {
+    color: var(--accent)
+}
+
+.pc .card-icon {
+    background: rgba(20, 184, 196, .95)
+}
+
+.pc-luggage-travel-products::before {
+    background-image: url('/img/cat/luggage-travel-products.jpg')
+}
+
+.pc-electronics-technology-accessories::before {
+    background-image: url('/img/cat/electronics-technology-accessories.jpg')
+}
+
+.pc-home-kitchen::before {
+    background-image: url('/img/cat/home-kitchen.jpg')
+}
+
+.pc-fashion-lifestyle::before {
+    background-image: url('/img/cat/fashion-lifestyle.jpg')
+}
+
+.pc-industrial-machinery-equipment::before {
+    background-image: url('/img/cat/industrial-machinery-equipment.jpg')
+}
+
+.pc-automotive-accessories::before {
+    background-image: url('/img/cat/automotive-accessories.jpg')
+}
+
+.pc-solar-lighting-electrical::before {
+    background-image: url('/img/cat/solar-lighting-electrical.jpg')
+}
+
+.pc-construction-building-materials::before {
+    background-image: url('/img/cat/construction-building-materials.jpg')
+}
+
+.pc-beauty-personal-care-accessories::before {
+    background-image: url('/img/cat/beauty-personal-care-accessories.jpg')
+}
+
+.pc-toys-baby-kids::before {
+    background-image: url('/img/cat/toys-baby-kids.jpg')
+}
+
+.pc-packaging-printing::before {
+    background-image: url('/img/cat/packaging-printing.jpg')
+}
+
+.pc-hospitality-commercial-supplies::before {
+    background-image: url('/img/cat/hospitality-commercial-supplies.jpg')
+}
+
+.pc-pet-supplies::before {
+    background-image: url('/img/cat/pet-supplies.jpg')
+}
+
+.pc-sports-fitness::before {
+    background-image: url('/img/cat/sports-fitness.jpg')
+}
+
+.pc-furniture-home-furnishing::before {
+    background-image: url('/img/cat/furniture-home-furnishing.jpg')
+}
+
+.pc-textiles-fabrics::before {
+    background-image: url('/img/cat/textiles-fabrics.jpg')
+}
+
+.pc-gifts-promotional-products::before {
+    background-image: url('/img/cat/gifts-promotional-products.jpg')
+}
+
+.pc-office-stationery::before {
+    background-image: url('/img/cat/office-stationery.jpg')
+}
+
+.pc-garden-outdoor::before {
+    background-image: url('/img/cat/garden-outdoor.jpg')
+}
+
+.pc-safety-workwear::before {
+    background-image: url('/img/cat/safety-workwear.jpg')
+}
+
+.pc-agricultural-equipment::before {
+    background-image: url('/img/cat/agricultural-equipment.jpg')
+}
+
+.pc-medical-healthcare-supplies::before {
+    background-image: url('/img/cat/medical-healthcare-supplies.jpg')
+}
+
+.pc-other-products::before {
+    background-image: url('/img/cat/other-products.jpg')
+}
 
 
 /* Quote form dynamic category backdrop */
-.quote-backdrop{position:relative;isolation:isolate;overflow:hidden;background:#0B1F3A}
-.quote-backdrop::before{content:"";position:absolute;inset:0;z-index:-2;background-size:cover;background-position:center;background-attachment:fixed;transition:background-image .35s ease}
-.quote-backdrop::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(8,23,44,.46) 0%,rgba(8,23,44,.62) 100%)}
-.quote-backdrop .form-card,.quote-backdrop .side-card{background:rgba(255,255,255,.8);-webkit-backdrop-filter:blur(12px) saturate(130%);backdrop-filter:blur(12px) saturate(130%);border:1px solid rgba(255,255,255,.45);box-shadow:0 18px 48px rgba(4,15,32,.32)}
-.quote-backdrop .field input[type=text],.quote-backdrop .field input[type=email],.quote-backdrop .field input[type=tel],.quote-backdrop .field select,.quote-backdrop .field textarea,.quote-backdrop .field input[type=file]{background:rgba(255,255,255,.86);border-color:rgba(148,163,184,.55)}
-.quote-backdrop .field input:focus,.quote-backdrop .field select:focus,.quote-backdrop .field textarea:focus{background:rgba(255,255,255,.97)}
-@media (max-width:900px){.quote-backdrop::before{background-attachment:scroll}}
-.qbg-default::before{background-image:url('/img/hero-port.jpg')}
-.qbg-luggage-travel-products::before{background-image:url('/img/cat/luggage-travel-products.jpg')}
-.qbg-electronics-technology-accessories::before{background-image:url('/img/cat/electronics-technology-accessories.jpg')}
-.qbg-home-kitchen::before{background-image:url('/img/cat/home-kitchen.jpg')}
-.qbg-fashion-lifestyle::before{background-image:url('/img/cat/fashion-lifestyle.jpg')}
-.qbg-industrial-machinery-equipment::before{background-image:url('/img/cat/industrial-machinery-equipment.jpg')}
-.qbg-automotive-accessories::before{background-image:url('/img/cat/automotive-accessories.jpg')}
-.qbg-solar-lighting-electrical::before{background-image:url('/img/cat/solar-lighting-electrical.jpg')}
-.qbg-construction-building-materials::before{background-image:url('/img/cat/construction-building-materials.jpg')}
-.qbg-beauty-personal-care-accessories::before{background-image:url('/img/cat/beauty-personal-care-accessories.jpg')}
-.qbg-toys-baby-kids::before{background-image:url('/img/cat/toys-baby-kids.jpg')}
-.qbg-packaging-printing::before{background-image:url('/img/cat/packaging-printing.jpg')}
-.qbg-hospitality-commercial-supplies::before{background-image:url('/img/cat/hospitality-commercial-supplies.jpg')}
-.qbg-pet-supplies::before{background-image:url('/img/cat/pet-supplies.jpg')}
-.qbg-sports-fitness::before{background-image:url('/img/cat/sports-fitness.jpg')}
-.qbg-furniture-home-furnishing::before{background-image:url('/img/cat/furniture-home-furnishing.jpg')}
-.qbg-textiles-fabrics::before{background-image:url('/img/cat/textiles-fabrics.jpg')}
-.qbg-gifts-promotional-products::before{background-image:url('/img/cat/gifts-promotional-products.jpg')}
-.qbg-office-stationery::before{background-image:url('/img/cat/office-stationery.jpg')}
-.qbg-garden-outdoor::before{background-image:url('/img/cat/garden-outdoor.jpg')}
-.qbg-safety-workwear::before{background-image:url('/img/cat/safety-workwear.jpg')}
-.qbg-agricultural-equipment::before{background-image:url('/img/cat/agricultural-equipment.jpg')}
-.qbg-medical-healthcare-supplies::before{background-image:url('/img/cat/medical-healthcare-supplies.jpg')}
-.qbg-other-products::before{background-image:url('/img/cat/other-products.jpg')}
-.qbg-svc-china-product-sourcing::before{background-image:url('/img/svc/china-product-sourcing.jpg')}
-.qbg-svc-supplier-verification::before{background-image:url('/img/svc/supplier-verification.jpg')}
-.qbg-svc-procurement-management::before{background-image:url('/img/svc/procurement-management.jpg')}
-.qbg-svc-quality-control-inspection::before{background-image:url('/img/svc/quality-control-inspection.jpg')}
-.qbg-svc-oem-odm-private-label::before{background-image:url('/img/svc/oem-odm-private-label.jpg')}
-.qbg-svc-export-shipping-coordination::before{background-image:url('/img/svc/export-shipping-coordination.jpg')}
-.qbg-svc-warehouse-consolidation::before{background-image:url('/img/svc/warehouse-consolidation.jpg')}
-.qbg-svc-factory-visits-business-tours::before{background-image:url('/img/svc/factory-visits-business-tours.jpg')}
-.qbg-svc-china-business-representation::before{background-image:url('/img/svc/china-business-representation.jpg')}
-.qbg-svc-ecommerce-marketplace-sourcing::before{background-image:url('/img/svc/ecommerce-marketplace-sourcing.jpg')}
-.qbg-svc-trade-fair-market-assistance::before{background-image:url('/img/svc/trade-fair-market-assistance.jpg')}
-.qbg-svc-customized-sourcing-projects::before{background-image:url('/img/svc/customized-sourcing-projects.jpg')}
+.quote-backdrop {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background: #0B1F3A
+}
+
+.quote-backdrop::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+    transition: background-image .35s ease
+}
+
+.quote-backdrop::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(180deg, rgba(8, 23, 44, .34) 0%, rgba(8, 23, 44, .5) 100%)
+}
+
+.quote-backdrop .form-card,
+.quote-backdrop .side-card {
+    background: rgba(255, 255, 255, .64);
+    -webkit-backdrop-filter: blur(9px) saturate(135%);
+    backdrop-filter: blur(9px) saturate(135%);
+    border: 1px solid rgba(255, 255, 255, .52);
+    box-shadow: 0 18px 48px rgba(4, 15, 32, .32)
+}
+
+.quote-backdrop .field input[type=text],
+.quote-backdrop .field input[type=email],
+.quote-backdrop .field input[type=tel],
+.quote-backdrop .field select,
+.quote-backdrop .field textarea,
+.quote-backdrop .field input[type=file] {
+    background: rgba(255, 255, 255, .7);
+    border-color: rgba(100, 116, 139, .45)
+}
+
+.quote-backdrop .field input:focus,
+.quote-backdrop .field select:focus,
+.quote-backdrop .field textarea:focus {
+    background: rgba(255, 255, 255, .92)
+}
+
+@media (max-width:900px) {
+    .quote-backdrop::before {
+        background-attachment: scroll
+    }
+}
+
+.qbg-default::before {
+    background-image: url('/img/hero-port.jpg')
+}
+
+.qbg-luggage-travel-products::before {
+    background-image: url('/img/cat/luggage-travel-products.jpg')
+}
+
+.qbg-electronics-technology-accessories::before {
+    background-image: url('/img/cat/electronics-technology-accessories.jpg')
+}
+
+.qbg-home-kitchen::before {
+    background-image: url('/img/cat/home-kitchen.jpg')
+}
+
+.qbg-fashion-lifestyle::before {
+    background-image: url('/img/cat/fashion-lifestyle.jpg')
+}
+
+.qbg-industrial-machinery-equipment::before {
+    background-image: url('/img/cat/industrial-machinery-equipment.jpg')
+}
+
+.qbg-automotive-accessories::before {
+    background-image: url('/img/cat/automotive-accessories.jpg')
+}
+
+.qbg-solar-lighting-electrical::before {
+    background-image: url('/img/cat/solar-lighting-electrical.jpg')
+}
+
+.qbg-construction-building-materials::before {
+    background-image: url('/img/cat/construction-building-materials.jpg')
+}
+
+.qbg-beauty-personal-care-accessories::before {
+    background-image: url('/img/cat/beauty-personal-care-accessories.jpg')
+}
+
+.qbg-toys-baby-kids::before {
+    background-image: url('/img/cat/toys-baby-kids.jpg')
+}
+
+.qbg-packaging-printing::before {
+    background-image: url('/img/cat/packaging-printing.jpg')
+}
+
+.qbg-hospitality-commercial-supplies::before {
+    background-image: url('/img/cat/hospitality-commercial-supplies.jpg')
+}
+
+.qbg-pet-supplies::before {
+    background-image: url('/img/cat/pet-supplies.jpg')
+}
+
+.qbg-sports-fitness::before {
+    background-image: url('/img/cat/sports-fitness.jpg')
+}
+
+.qbg-furniture-home-furnishing::before {
+    background-image: url('/img/cat/furniture-home-furnishing.jpg')
+}
+
+.qbg-textiles-fabrics::before {
+    background-image: url('/img/cat/textiles-fabrics.jpg')
+}
+
+.qbg-gifts-promotional-products::before {
+    background-image: url('/img/cat/gifts-promotional-products.jpg')
+}
+
+.qbg-office-stationery::before {
+    background-image: url('/img/cat/office-stationery.jpg')
+}
+
+.qbg-garden-outdoor::before {
+    background-image: url('/img/cat/garden-outdoor.jpg')
+}
+
+.qbg-safety-workwear::before {
+    background-image: url('/img/cat/safety-workwear.jpg')
+}
+
+.qbg-agricultural-equipment::before {
+    background-image: url('/img/cat/agricultural-equipment.jpg')
+}
+
+.qbg-medical-healthcare-supplies::before {
+    background-image: url('/img/cat/medical-healthcare-supplies.jpg')
+}
+
+.qbg-other-products::before {
+    background-image: url('/img/cat/other-products.jpg')
+}
+
+.qbg-svc-china-product-sourcing::before {
+    background-image: url('/img/svc/china-product-sourcing.jpg')
+}
+
+.qbg-svc-supplier-verification::before {
+    background-image: url('/img/svc/supplier-verification.jpg')
+}
+
+.qbg-svc-procurement-management::before {
+    background-image: url('/img/svc/procurement-management.jpg')
+}
+
+.qbg-svc-quality-control-inspection::before {
+    background-image: url('/img/svc/quality-control-inspection.jpg')
+}
+
+.qbg-svc-oem-odm-private-label::before {
+    background-image: url('/img/svc/oem-odm-private-label.jpg')
+}
+
+.qbg-svc-export-shipping-coordination::before {
+    background-image: url('/img/svc/export-shipping-coordination.jpg')
+}
+
+.qbg-svc-warehouse-consolidation::before {
+    background-image: url('/img/svc/warehouse-consolidation.jpg')
+}
+
+.qbg-svc-factory-visits-business-tours::before {
+    background-image: url('/img/svc/factory-visits-business-tours.jpg')
+}
+
+.qbg-svc-china-business-representation::before {
+    background-image: url('/img/svc/china-business-representation.jpg')
+}
+
+.qbg-svc-ecommerce-marketplace-sourcing::before {
+    background-image: url('/img/svc/ecommerce-marketplace-sourcing.jpg')
+}
+
+.qbg-svc-trade-fair-market-assistance::before {
+    background-image: url('/img/svc/trade-fair-market-assistance.jpg')
+}
+
+.qbg-svc-customized-sourcing-projects::before {
+    background-image: url('/img/svc/customized-sourcing-projects.jpg')
+}
