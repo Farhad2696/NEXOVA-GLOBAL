@@ -266,12 +266,13 @@ if (useSupabase) {
       return normRow(data);
     },
 
-    async updateInquiry(id, { status, notes, priority, assigned_to, follow_up_date }) {
+    async updateInquiry(id, { status, notes, priority, assigned_to, follow_up_date, employee_task_unread }) {
       const client = await ensureClient();
       const patch = { status, notes };
       if (priority !== undefined) patch.priority = priority;
       if (assigned_to !== undefined) patch.assigned_to = assigned_to;
       if (follow_up_date !== undefined) patch.follow_up_date = follow_up_date;
+      if (employee_task_unread !== undefined) patch.employee_task_unread = employee_task_unread;
       const { error } = await client.from('inquiries').update(patch).eq('id', id);
       if (error) throw new Error('DB updateInquiry failed: ' + error.message);
     },

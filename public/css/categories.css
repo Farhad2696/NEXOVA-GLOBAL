@@ -1,4 +1,4 @@
-﻿/* Category card backgrounds: drop photos in public/img/cat/<slug>.jpg - cards fall back to the navy gradient if a photo is missing. */
+/* Category card backgrounds: drop photos in public/img/cat/<slug>.jpg - cards fall back to the navy gradient if a photo is missing. */
 .pc {
     position: relative;
     overflow: hidden;
@@ -167,14 +167,14 @@
     position: absolute;
     inset: 0;
     z-index: -1;
-    background: linear-gradient(180deg, rgba(8, 23, 44, .34) 0%, rgba(8, 23, 44, .5) 100%)
+    background: linear-gradient(180deg, rgba(8, 23, 44, .24) 0%, rgba(8, 23, 44, .4) 100%)
 }
 
 .quote-backdrop .form-card,
 .quote-backdrop .side-card {
-    background: rgba(255, 255, 255, .64);
-    -webkit-backdrop-filter: blur(9px) saturate(135%);
-    backdrop-filter: blur(9px) saturate(135%);
+    background: rgba(255, 255, 255, .54);
+    -webkit-backdrop-filter: blur(7px) saturate(135%);
+    backdrop-filter: blur(7px) saturate(135%);
     border: 1px solid rgba(255, 255, 255, .52);
     box-shadow: 0 18px 48px rgba(4, 15, 32, .32)
 }
@@ -185,14 +185,14 @@
 .quote-backdrop .field select,
 .quote-backdrop .field textarea,
 .quote-backdrop .field input[type=file] {
-    background: rgba(255, 255, 255, .7);
+    background: rgba(255, 255, 255, .6);
     border-color: rgba(100, 116, 139, .45)
 }
 
 .quote-backdrop .field input:focus,
 .quote-backdrop .field select:focus,
 .quote-backdrop .field textarea:focus {
-    background: rgba(255, 255, 255, .92)
+    background: rgba(255, 255, 255, .86)
 }
 
 @media (max-width:900px) {

@@ -156,3 +156,10 @@ tr:last-child td{border-bottom:0}
 .msg-rejected{background:#fef2f2;border-left-color:#ef4444;color:#7f1d1d}
 .quote-mini-item{align-items:flex-start!important}
 
+
+/* Sidebar red-dot notification badge */
+.nav-lbl{flex:1}
+.nav-notif{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:#ef4444;color:#fff;font-size:.73rem;font-weight:800;line-height:1;box-shadow:0 2px 6px rgba(239,68,68,.45)}
+.row-notif{display:inline-block;padding:.1rem .45rem;border-radius:999px;background:#ef4444;color:#fff;font-size:.66rem;font-weight:800;vertical-align:middle;margin-left:.3rem}
+.row-has-notif td{background:#fffafa}
+

@@ -68,6 +68,7 @@ async function getSession(req) {
 const requireAuth = wrap(async (req, res, next) => {
   const s = await getSession(req);
   if (!s) return res.redirect(303, '/admin/login');
+  s.notifs = await db.getSidebarNotifications(s);
   req.session = s;
   next();
 });
@@ -197,8 +198,10 @@ ${!isEmp ? h`<div class="stats">${STATUSES.map((s) => h`<a class="stat ${status 
   </form>
   <div class="tablewrap"><table><thead><tr><th>Ref</th><th>Date (UTC)</th><th>Type</th><th>Customer / Country</th><th>Product</th>${!isEmp ? raw('<th>Assigned To</th>') : ''}<th>Priority</th><th>Follow-up</th><th>Status</th></tr></thead><tbody>
   ${rows.length
-    ? rows.map((r) => h`<tr>
-      <td><a href="/admin/inquiries/${r.id}"><strong>${r.ref}</strong></a>${r.file_name ? ' \u{1F4CE}' : ''}</td>
+    ? rows.map((r) => {
+      const hasUnread = req.session.notifs && req.session.notifs.unreadInquiryIds && req.session.notifs.unreadInquiryIds.has(Number(r.id));
+      return h`<tr class="${hasUnread ? 'row-has-notif' : ''}">
+      <td><a href="/admin/inquiries/${r.id}"><strong>${r.ref}</strong></a>${hasUnread ? h` <span class="row-notif" title="New update">NEW</span>` : ''}${r.file_name ? ' \u{1F4CE}' : ''}</td>
       <td><small>${r.created_at}</small></td>
       <td>${r.type}</td>
       <td>${r.name}<br><small>${r.company || r.country || ''}</small></td>
@@ -207,7 +210,8 @@ ${!isEmp ? h`<div class="stats">${STATUSES.map((s) => h`<a class="stat ${status 
       <td><span class="badge p-${r.priority || 'normal'}">${r.priority || 'normal'}</span></td>
       <td><small>${r.follow_up_date || '—'}</small></td>
       <td><span class="badge s-${r.status}">${r.status}</span></td>
-    </tr>`)
+    </tr>`;
+    })
     : h`<tr><td colspan="${isEmp ? 8 : 9}">No matching enquiries or tasks.</td></tr>`}
   </tbody></table></div>
   <p class="pager">${pg > 1 ? h`<a href="/admin/inquiries${qs({ page: pg - 1 })}">&larr; Prev</a>` : ''} <span>Page ${pg} of ${pages} (${total} total)</span> ${pg < pages ? h`<a href="/admin/inquiries${qs({ page: pg + 1 })}">Next &rarr;</a>` : ''}</p>
@@ -265,7 +269,7 @@ router.post('/inquiries/new', requireAuth, requireRoles('owner', 'manager'), req
   const assigned_to = /^\d+$/.test(String(req.body.assigned_to || '')) ? parseInt(req.body.assigned_to, 10) : null;
   const priority = PRIORITIES.includes(req.body.priority) ? req.body.priority : 'normal';
   const follow_up_date = /^\d{4}-\d{2}-\d{2}$/.test(String(req.body.follow_up_date || '')) ? String(req.body.follow_up_date) : null;
-  await db.updateInquiry(created.id, { status: 'new', notes: '', priority, assigned_to, follow_up_date });
+  await db.updateInquiry(created.id, { status: 'new', notes: '', priority, assigned_to, follow_up_date, employee_task_unread: Boolean(assigned_to) });
   await db.logActivity(req.session.username, 'created', 'inquiry', created.id, `Created customer record ${ref} (${name})`);
   res.redirect(303, `/admin/inquiries/${created.id}`);
 }));
@@ -278,6 +282,8 @@ router.get('/inquiries/:id', requireAuth, wrap(async (req, res) => {
   if (!auth.canAccessInquiry(req.session, r)) {
     return res.status(403).send(page('Access Denied', h`<div class="panel"><p class="alert">You can only view tasks assigned to you.</p><a class="btn btn-primary" href="/admin/inquiries">Back to My Tasks</a></div>`, req.session, 'inquiries'));
   }
+  await db.markInquiryNotificationsRead(req.session, id);
+  req.session.notifs = await db.getSidebarNotifications(req.session);
 
   const isOwner = req.session.role === 'owner';
   const isMgr = req.session.role === 'manager';
@@ -421,6 +427,7 @@ router.post('/inquiries/:id', requireAuth, requireCsrf, wrap(async (req, res) =>
     patch.priority = PRIORITIES.includes(req.body.priority) ? req.body.priority : existing.priority;
     patch.assigned_to = /^\d+$/.test(String(req.body.assigned_to || '')) ? parseInt(req.body.assigned_to, 10) : null;
     patch.follow_up_date = /^\d{4}-\d{2}-\d{2}$/.test(String(req.body.follow_up_date || '')) ? String(req.body.follow_up_date) : null;
+    if (patch.assigned_to && patch.assigned_to !== existing.assigned_to) patch.employee_task_unread = true;
   }
   await db.updateInquiry(id, patch);
   await db.logActivity(req.session.username, 'updated', 'inquiry', id, `Status: ${status}${patch.assigned_to ? ', Assigned #' + patch.assigned_to : ''}`);
@@ -521,6 +528,9 @@ router.post('/inquiries/:id/quotations', requireAuth, requireRoles('employee'), 
     supplier_total: parseNum(req.body.supplier_total),
     currency: ['USD', 'CNY', 'EUR', 'GBP'].includes(req.body.currency) ? req.body.currency : 'USD',
     status: 'pending_review',
+    manager_unread: true,
+    owner_unread: true,
+    employee_unread: false,
     file_name,
     file_stored,
   });
@@ -543,7 +553,14 @@ router.post('/quotations/:id/review', requireAuth, requireRoles('owner', 'manage
   if (!['manager_reviewed', 'revision_needed', 'approved', 'rejected'].includes(status)) status = 'manager_reviewed';
   const reviewerName = req.session.full_name || req.session.username;
   const reviewNote = String(req.body.review_note || '').trim().slice(0, 3000);
-  const patch = { status, reviewed_by: reviewerName, notes: reviewNote || null };
+  const patch = {
+    status,
+    reviewed_by: reviewerName,
+    notes: reviewNote || null,
+    employee_unread: true,
+    manager_unread: false,
+    owner_unread: req.session.role === 'manager' && status === 'manager_reviewed',
+  };
   if (status === 'approved') patch.approved_by = reviewerName;
   if (req.body.customer_price !== undefined && req.body.customer_price !== '' && !Number.isNaN(Number(req.body.customer_price))) {
     patch.customer_price = Math.max(0, Number(req.body.customer_price));

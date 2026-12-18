@@ -146,6 +146,51 @@ module.exports = function attachErpMethods(repo, { ensureClient, bucket, normRow
       await client.from('quotations').delete().eq('id', id);
     },
 
+    // ---------- Sidebar Red-Dot Notifications ----------
+    async getSidebarNotifications(user) {
+      try {
+        const client = await ensureClient();
+        if (user.role === 'manager') {
+          const { data } = await client.from('quotations').select('id, inquiry_id').eq('manager_unread', true);
+          const list = data || [];
+          return { inquiriesBadge: list.length, unreadInquiryIds: new Set(list.map((r) => Number(r.inquiry_id))) };
+        }
+        if (user.role === 'owner') {
+          const { data } = await client.from('quotations').select('id, inquiry_id').eq('owner_unread', true);
+          const list = data || [];
+          return { inquiriesBadge: list.length, unreadInquiryIds: new Set(list.map((r) => Number(r.inquiry_id))) };
+        }
+        // Team Member (employee): unread quotation review feedback + newly assigned unread tasks
+        const empId = user.employee_id || -1;
+        const [{ data: qRows }, { data: tRows }] = await Promise.all([
+          client.from('quotations').select('id, inquiry_id').eq('created_by', empId).eq('employee_unread', true),
+          client.from('inquiries').select('id').eq('assigned_to', empId).eq('employee_task_unread', true),
+        ]);
+        const ql = qRows || [];
+        const tl = tRows || [];
+        const ids = new Set([...ql.map((r) => Number(r.inquiry_id)), ...tl.map((r) => Number(r.id))]);
+        return { inquiriesBadge: ql.length + tl.length, unreadInquiryIds: ids };
+      } catch {
+        return { inquiriesBadge: 0, unreadInquiryIds: new Set() };
+      }
+    },
+
+    async markInquiryNotificationsRead(user, inquiryId) {
+      try {
+        const client = await ensureClient();
+        if (user.role === 'manager') {
+          await client.from('quotations').update({ manager_unread: false }).eq('inquiry_id', inquiryId).eq('manager_unread', true);
+        } else if (user.role === 'owner') {
+          await client.from('quotations').update({ owner_unread: false }).eq('inquiry_id', inquiryId).eq('owner_unread', true);
+        } else if (user.role === 'employee' && user.employee_id) {
+          await Promise.all([
+            client.from('quotations').update({ employee_unread: false }).eq('inquiry_id', inquiryId).eq('created_by', user.employee_id).eq('employee_unread', true),
+            client.from('inquiries').update({ employee_task_unread: false }).eq('id', inquiryId).eq('assigned_to', user.employee_id).eq('employee_task_unread', true),
+          ]);
+        }
+      } catch { /* best-effort */ }
+    },
+
     // ---------- Owner-only Finance: Invoices & Expenses ----------
     async listInvoices({ status = '' } = {}) {
       const client = await ensureClient();
