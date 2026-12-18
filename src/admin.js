@@ -90,7 +90,7 @@ const loginLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 20, standardHe
 
 // ---------- login / logout ----------
 const loginForm = (csrf, error) => page('Sign in', h`<section class="login">
-  <div class="login-brand"><span class="crm-logo">N</span><div><h1>Staff Sign In</h1><p>NEXOVA GLOBAL Portal (Owner / Manager / Team)</p></div></div>
+  <div class="login-brand"><span class="crm-logo">N</span><div><h1>Staff Sign In</h1><p>NEXOVA GLOBAL Portal</p></div></div>
   ${error ? h`<p class="alert" role="alert">${error}</p>` : ''}
   ${config.adminPasswordHash ? '' : h`<p class="alert">Primary Owner login requires <code>ADMIN_PASSWORD_HASH</code> in Environment Variables.</p>`}
   ${db.mode === 'unconfigured' ? h`<p class="alert">Database not connected: add Supabase variables in Vercel Environment Variables.</p>` : ''}

@@ -96,7 +96,7 @@ app.get('/request-a-quote', (req, res) => {
   if (typeof req.query.category === 'string' && SCHEMAS.quote.fields.find((f) => f.name === 'product').options.includes(req.query.category)) prefill.product = req.query.category;
   const svc = services.find((s) => s.slug === req.query.service);
   if (svc) prefill.comments = `Service of interest: ${svc.title}`;
-  sendHtml(res, pages.quote({ ...formCtx(req, res), prefill }), { form: true });
+  sendHtml(res, pages.quote({ ...formCtx(req, res), prefill, serviceSlug: svc ? svc.slug : '' }), { form: true });
 });
 app.get('/privacy-policy', (req, res) => sendHtml(res, legal.privacy()));
 app.get('/terms-and-conditions', (req, res) => sendHtml(res, legal.terms()));

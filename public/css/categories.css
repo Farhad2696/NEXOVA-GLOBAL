@@ -28,3 +28,45 @@
 .pc-medical-healthcare-supplies::before{background-image:url('/img/cat/medical-healthcare-supplies.jpg')}
 .pc-other-products::before{background-image:url('/img/cat/other-products.jpg')}
 
+
+/* Quote form dynamic category backdrop */
+.quote-backdrop{position:relative;isolation:isolate;overflow:hidden;background:#0B1F3A}
+.quote-backdrop::before{content:"";position:absolute;inset:0;z-index:-2;background-size:cover;background-position:center;background-attachment:fixed;transition:background-image .35s ease}
+.quote-backdrop::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(8,23,44,.66) 0%,rgba(8,23,44,.76) 100%)}
+@media (max-width:900px){.quote-backdrop::before{background-attachment:scroll}}
+.qbg-default::before{background-image:url('/img/hero-port.jpg')}
+.qbg-luggage-travel-products::before{background-image:url('/img/cat/luggage-travel-products.jpg')}
+.qbg-electronics-technology-accessories::before{background-image:url('/img/cat/electronics-technology-accessories.jpg')}
+.qbg-home-kitchen::before{background-image:url('/img/cat/home-kitchen.jpg')}
+.qbg-fashion-lifestyle::before{background-image:url('/img/cat/fashion-lifestyle.jpg')}
+.qbg-industrial-machinery-equipment::before{background-image:url('/img/cat/industrial-machinery-equipment.jpg')}
+.qbg-automotive-accessories::before{background-image:url('/img/cat/automotive-accessories.jpg')}
+.qbg-solar-lighting-electrical::before{background-image:url('/img/cat/solar-lighting-electrical.jpg')}
+.qbg-construction-building-materials::before{background-image:url('/img/cat/construction-building-materials.jpg')}
+.qbg-beauty-personal-care-accessories::before{background-image:url('/img/cat/beauty-personal-care-accessories.jpg')}
+.qbg-toys-baby-kids::before{background-image:url('/img/cat/toys-baby-kids.jpg')}
+.qbg-packaging-printing::before{background-image:url('/img/cat/packaging-printing.jpg')}
+.qbg-hospitality-commercial-supplies::before{background-image:url('/img/cat/hospitality-commercial-supplies.jpg')}
+.qbg-pet-supplies::before{background-image:url('/img/cat/pet-supplies.jpg')}
+.qbg-sports-fitness::before{background-image:url('/img/cat/sports-fitness.jpg')}
+.qbg-furniture-home-furnishing::before{background-image:url('/img/cat/furniture-home-furnishing.jpg')}
+.qbg-textiles-fabrics::before{background-image:url('/img/cat/textiles-fabrics.jpg')}
+.qbg-gifts-promotional-products::before{background-image:url('/img/cat/gifts-promotional-products.jpg')}
+.qbg-office-stationery::before{background-image:url('/img/cat/office-stationery.jpg')}
+.qbg-garden-outdoor::before{background-image:url('/img/cat/garden-outdoor.jpg')}
+.qbg-safety-workwear::before{background-image:url('/img/cat/safety-workwear.jpg')}
+.qbg-agricultural-equipment::before{background-image:url('/img/cat/agricultural-equipment.jpg')}
+.qbg-medical-healthcare-supplies::before{background-image:url('/img/cat/medical-healthcare-supplies.jpg')}
+.qbg-other-products::before{background-image:url('/img/cat/other-products.jpg')}
+.qbg-svc-china-product-sourcing::before{background-image:url('/img/svc/china-product-sourcing.jpg')}
+.qbg-svc-supplier-verification::before{background-image:url('/img/svc/supplier-verification.jpg')}
+.qbg-svc-procurement-management::before{background-image:url('/img/svc/procurement-management.jpg')}
+.qbg-svc-quality-control-inspection::before{background-image:url('/img/svc/quality-control-inspection.jpg')}
+.qbg-svc-oem-odm-private-label::before{background-image:url('/img/svc/oem-odm-private-label.jpg')}
+.qbg-svc-export-shipping-coordination::before{background-image:url('/img/svc/export-shipping-coordination.jpg')}
+.qbg-svc-warehouse-consolidation::before{background-image:url('/img/svc/warehouse-consolidation.jpg')}
+.qbg-svc-factory-visits-business-tours::before{background-image:url('/img/svc/factory-visits-business-tours.jpg')}
+.qbg-svc-china-business-representation::before{background-image:url('/img/svc/china-business-representation.jpg')}
+.qbg-svc-ecommerce-marketplace-sourcing::before{background-image:url('/img/svc/ecommerce-marketplace-sourcing.jpg')}
+.qbg-svc-trade-fair-market-assistance::before{background-image:url('/img/svc/trade-fair-market-assistance.jpg')}
+.qbg-svc-customized-sourcing-projects::before{background-image:url('/img/svc/customized-sourcing-projects.jpg')}

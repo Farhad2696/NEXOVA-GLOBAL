@@ -2,7 +2,7 @@
 const config = require('../config');
 const { h, raw, icon } = require('./html');
 const { layout, pageHero, ctaBand, whatsappUrl } = require('./layout');
-const { renderForm } = require('../forms');
+const { renderForm, SLUG_BY_CATEGORY } = require('../forms');
 const services = require('../data/services');
 const products = require('../data/products');
 const markets = require('../data/markets');
@@ -151,7 +151,7 @@ function home(ctx) {
   <p class="note center">${markets.disclaimer}</p>
 </div></section>
 
-<section class="section quote-section" id="quote"><div class="container quote-grid">
+<section class="section quote-section quote-backdrop ${ctx.quick && ctx.quick.values && SLUG_BY_CATEGORY[ctx.quick.values.product] ? 'qbg-' + SLUG_BY_CATEGORY[ctx.quick.values.product] : 'qbg-default'}" id="quote" data-quote-backdrop><div class="container quote-grid">
   <div>
     <p class="eyebrow">Get started</p><h2>Request a quote</h2>
     <p>Tell us briefly what you need. For detailed requirements, use the <a href="/request-a-quote">full quote request form</a>.</p>
@@ -352,8 +352,11 @@ function contact(ctx) {
 }
 
 function quote(ctx) {
+  const selectedProduct = (ctx.quote && ctx.quote.values && ctx.quote.values.product) || (ctx.prefill && ctx.prefill.product) || '';
+  const catSlug = SLUG_BY_CATEGORY[selectedProduct];
+  const bgCls = catSlug ? `qbg-${catSlug}` : (ctx.serviceSlug ? `qbg-svc-${ctx.serviceSlug}` : 'qbg-default');
   const body = h`${pageHero('Request a Quote', 'Share your product requirements and we will respond ' + b.responseTime + '.')}
-<section class="section"><div class="container quote-grid wide-form">
+<section class="section quote-backdrop ${bgCls}" data-quote-backdrop><div class="container quote-grid wide-form">
   <div class="form-card">${renderForm('quote', ctx.quote || { csrf: ctx.csrf, ts: ctx.ts, values: ctx.prefill })}</div>
   <aside class="card side-card sticky"><h2 class="h3">What happens next?</h2>
     <ol class="mini-steps"><li>We review your request and confirm scope and fee model.</li><li>We identify suppliers and compare quotations.</li><li>You receive a clear proposal with options.</li></ol>

@@ -150,7 +150,7 @@ ${config.googleVerification ? h`<meta name="google-site-verification" content="$
 ${config.gaId ? h`<meta name="ga-id" content="${config.gaId}">` : ''}
 <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/css/style.css?v=4">
-<link rel="stylesheet" href="/css/categories.css?v=2">
+<link rel="stylesheet" href="/css/categories.css?v=3">
 ${schemas.map((s) => raw(`<script type="application/ld+json">${JSON.stringify(s).replace(/</g, '\\u003c')}</script>`))}
 </head>
 <body>
@@ -159,7 +159,7 @@ ${header(page.path)}
 ${page.body}
 </main>
 ${footer()}
-<script src="/js/main.js?v=1" defer></script>
+<script src="/js/main.js?v=2" defer></script>
 </body>
 </html>`.s;
 }

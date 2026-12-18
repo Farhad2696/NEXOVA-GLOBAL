@@ -5,6 +5,7 @@ const config = require('./config');
 
 const COUNTRIES = ['United States', 'Canada', 'United Kingdom', 'Ireland', 'Germany', 'France', 'Italy', 'Spain', 'Netherlands', 'Belgium', 'Luxembourg', 'Switzerland', 'Austria', 'Sweden', 'Norway', 'Denmark', 'Finland', 'Poland', 'Portugal', 'Greece', 'Czechia', 'Australia', 'New Zealand'];
 const CATEGORY_OPTIONS = products.map((p) => p.title);
+const SLUG_BY_CATEGORY = Object.fromEntries(products.map((p) => [p.title, p.slug]));
 const SHIPPING = ['Not sure yet', 'Sea freight - FCL', 'Sea freight - LCL', 'Air freight', 'Express courier'];
 const TOPICS = ['General enquiry', 'Product sourcing', 'Supplier verification', 'Quality inspection', 'Export / shipping', 'Factory visit / tours', 'Partnership', 'Other'];
 
@@ -120,7 +121,7 @@ function renderField(f, values, errors) {
     case 'textarea':
       control = h`<textarea ${raw(common)} rows="${f.rows || 4}" maxlength="${f.max}">${val}</textarea>`; break;
     case 'select':
-      control = h`<select ${raw(common)}>${f.required ? h`<option value="">Select...</option>` : h`<option value="">Select (optional)</option>`}${f.options.map((o) => h`<option value="${o}"${val === o ? raw(' selected') : ''}>${o}</option>`)}</select>`; break;
+      control = h`<select ${raw(common)}>${f.required ? h`<option value="">Select...</option>` : h`<option value="">Select (optional)</option>`}${f.options.map((o) => h`<option value="${o}"${SLUG_BY_CATEGORY[o] ? raw(` data-cat-slug="${SLUG_BY_CATEGORY[o]}"`) : ''}${val === o ? raw(' selected') : ''}>${o}</option>`)}</select>`; break;
     case 'file':
       control = h`<input type="file" id="${id}" name="${f.name}" accept=".pdf,.jpg,.jpeg,.png,.webp,.doc,.docx,.xls,.xlsx"${describedBy ? raw(` aria-describedby="${describedBy}"`) : ''}>`; break;
     case 'checkbox':
@@ -152,4 +153,4 @@ function renderForm(type, ctx = {}) {
   </form>`;
 }
 
-module.exports = { SCHEMAS, validate, renderForm, COUNTRIES };
+module.exports = { SCHEMAS, validate, renderForm, COUNTRIES, SLUG_BY_CATEGORY };

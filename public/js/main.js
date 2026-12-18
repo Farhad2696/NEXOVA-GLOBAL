@@ -54,6 +54,21 @@
     });
   }
 
+  // ---- Live category background swap on quote / enquiry forms ----
+  document.querySelectorAll('[data-quote-backdrop]').forEach(function (sec) {
+    var sel = sec.querySelector('select[name="product"]');
+    if (!sel) return;
+    sel.addEventListener('change', function () {
+      var opt = sel.options[sel.selectedIndex];
+      var slug = opt && opt.getAttribute('data-cat-slug');
+      var nextCls = slug ? 'qbg-' + slug : 'qbg-default';
+      Array.from(sec.classList).forEach(function (c) {
+        if (c.indexOf('qbg-') === 0) sec.classList.remove(c);
+      });
+      sec.classList.add(nextCls);
+    });
+  });
+
   // ---- Forms: client-side convenience validation (server always re-validates) ----
   var MAX = 5 * 1024 * 1024;
   document.querySelectorAll('form[data-form]').forEach(function (form) {
