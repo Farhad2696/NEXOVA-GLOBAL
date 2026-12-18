@@ -424,7 +424,8 @@ router.post('/inquiries/:id', requireAuth, requireCsrf, wrap(async (req, res) =>
   }
   await db.updateInquiry(id, patch);
   await db.logActivity(req.session.username, 'updated', 'inquiry', id, `Status: ${status}${patch.assigned_to ? ', Assigned #' + patch.assigned_to : ''}`);
-  res.redirect(303, `/admin/inquiries/${id}`);
+  res.cookie('ng_flash', `Project ${existing.ref} updated successfully.`, { ...sec.cookieBase(), sameSite: 'strict', maxAge: 60 * 1000, path: '/admin' });
+  res.redirect(303, '/admin');
 }));
 
 // Strictly Owner-only delete project
@@ -446,7 +447,8 @@ router.post('/inquiries/:id/notes', requireAuth, requireCsrf, wrap(async (req, r
     await db.addInquiryNote({ inquiry_id: id, author_name: req.session.full_name || req.session.username, author_role: req.session.role, note });
     await db.logActivity(req.session.username, 'commented', 'inquiry', id, note.slice(0, 120));
   }
-  res.redirect(303, `/admin/inquiries/${id}`);
+  res.cookie('ng_flash', `Progress note posted on Project ${r.ref}.`, { ...sec.cookieBase(), sameSite: 'strict', maxAge: 60 * 1000, path: '/admin' });
+  res.redirect(303, '/admin');
 }));
 
 // Project files upload (all roles with access to the inquiry)
@@ -556,7 +558,8 @@ router.post('/quotations/:id/review', requireAuth, requireRoles('owner', 'manage
     });
   }
   await db.logActivity(req.session.username, `quotation ${status}`, 'quotation', qid, `${q.supplier_name}${reviewNote ? ': ' + reviewNote.slice(0, 120) : ''}`);
-  res.redirect(303, req.get('referer') && req.get('referer').includes('/quotations') ? '/admin/quotations' : `/admin/inquiries/${q.inquiry_id}`);
+  res.cookie('ng_flash', `Quotation review saved for "${q.supplier_name}" (${QUOTE_STATUS_LABELS[status] || status}).`, { ...sec.cookieBase(), sameSite: 'strict', maxAge: 60 * 1000, path: '/admin' });
+  res.redirect(303, '/admin');
 }));
 
 router.get('/quotations/:id/file', requireAuth, wrap(async (req, res) => {
