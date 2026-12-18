@@ -45,7 +45,7 @@ function navForRole(role) {
 function page(title, content, session, activeNav = '') {
   if (!session) {
     return h`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex, nofollow"><title>${title} | NEXOVA Admin</title><link rel="icon" href="/img/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/css/admin.css?v=7"><script src="/js/admin.js?v=4" defer></script></head>
+<meta name="robots" content="noindex, nofollow"><title>${title} | NEXOVA Admin</title><link rel="icon" href="/img/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/css/admin.css?v=8"><script src="/js/admin.js?v=4" defer></script></head>
 <body class="auth-body"><header class="adm-topbar"><strong>NEXOVA GLOBAL &middot; Staff Portal</strong></header>
 <main class="adm-shell">${content}</main></body></html>`.s;
   }
@@ -54,7 +54,7 @@ function page(title, content, session, activeNav = '') {
   const roleLabel = ROLE_LABELS[session.role] || session.role;
 
   return h`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex, nofollow"><title>${title} | NEXOVA Portal</title><link rel="icon" href="/img/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/css/admin.css?v=7"><script src="/js/admin.js?v=4" defer></script></head>
+<meta name="robots" content="noindex, nofollow"><title>${title} | NEXOVA Portal</title><link rel="icon" href="/img/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/css/admin.css?v=8"><script src="/js/admin.js?v=4" defer></script></head>
 <body class="crm-body">
 <div class="crm-layout">
   <aside class="crm-sidebar" id="crm-sidebar">
@@ -206,7 +206,14 @@ function renderEmployeeDashboard(data) {
   </div>
   <div class="panel"><div class="panel-head"><h2>My Recent Supplier Quotations</h2><a href="/admin/quotations">All &rarr;</a></div>
     ${data.myQuotes.length
-    ? h`<ul class="mini-list">${data.myQuotes.map((q) => h`<li><div><a href="/admin/inquiries/${q.inquiry_id}"><strong>${q.supplier_name}</strong></a><br><small>${q.currency} ${q.unit_price || '—'}/unit</small></div><span class="badge q-${q.status}">${QUOTE_STATUS_LABELS[q.status] || q.status}</span></li>`)}</ul>`
+    ? h`<ul class="mini-list">${data.myQuotes.map((q) => h`<li class="quote-mini-item">
+        <div>
+          <a href="/admin/inquiries/${q.inquiry_id}"><strong>${q.supplier_name}</strong></a>
+          <br><small>${q.currency} ${q.unit_price || '—'}/unit${q.status === 'approved' && q.customer_price ? h` &middot; <strong>Approved Customer Price: ${q.currency} ${q.customer_price}</strong>` : ''}</small>
+          ${q.notes ? h`<div class="review-msg msg-${q.status}"><strong>${q.approved_by || q.reviewed_by || 'Reviewer'}:</strong> ${q.notes}</div>` : ''}
+        </div>
+        <span class="badge q-${q.status}">${QUOTE_STATUS_LABELS[q.status] || q.status}</span>
+      </li>`)}</ul>`
     : h`<p class="empty-chart">Open any assigned task to submit supplier details and quotations.</p>`}
   </div>
 </section>`;

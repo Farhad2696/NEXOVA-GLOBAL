@@ -208,7 +208,7 @@ module.exports = function attachErpMethods(repo, { ensureClient, bucket, normRow
             .order('id', { ascending: false })
             .limit(200),
           client.from('quotations')
-            .select('id, inquiry_id, supplier_name, status, unit_price, currency, created_at')
+            .select('id, inquiry_id, supplier_name, status, unit_price, customer_price, currency, notes, approved_by, reviewed_by, created_at')
             .eq('created_by', user.employee_id || -1)
             .order('id', { ascending: false })
             .limit(100),

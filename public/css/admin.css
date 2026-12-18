@@ -146,3 +146,13 @@ tr:last-child td{border-bottom:0}
 
 .flash-ok{background:#ecfdf5;color:#065f46;border:1px solid #6ee7b7;padding:.85rem 1.1rem;border-radius:10px;font-weight:600;box-shadow:var(--shadow)}
 
+
+/* Quotation review message box & instructions */
+.review-form{display:grid;gap:.45rem;min-width:250px}
+.review-note-box{width:100%;font-size:.82rem;padding:.4rem .55rem;resize:vertical;min-height:46px}
+.review-msg{margin-top:.4rem;padding:.4rem .6rem;border-radius:7px;background:#f8fafc;border-left:3px solid #0ea5e9;font-size:.81rem;color:#0f172a;white-space:pre-wrap;word-break:break-word;max-width:340px}
+.msg-approved{background:#ecfdf5;border-left-color:#10b981;color:#064e3b}
+.msg-revision_needed{background:#fff7ed;border-left-color:#f97316;color:#7c2d12}
+.msg-rejected{background:#fef2f2;border-left-color:#ef4444;color:#7f1d1d}
+.quote-mini-item{align-items:flex-start!important}
+

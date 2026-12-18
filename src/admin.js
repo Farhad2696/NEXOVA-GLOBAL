@@ -308,30 +308,37 @@ router.get('/inquiries/:id', requireAuth, wrap(async (req, res) => {
 
     <div class="panel">
       <div class="panel-head"><h2>Supplier Quotations (${quotes.length})</h2></div>
-      ${quotes.length ? h`<div class="tablewrap"><table><thead><tr><th>Supplier</th><th>Unit / Total</th><th>MOQ</th><th>Status</th><th>Doc</th>${isOwner || isMgr ? raw('<th>Review / Approval</th>') : ''}</tr></thead><tbody>
+      ${quotes.length ? h`<div class="tablewrap"><table><thead><tr><th>Supplier</th><th>Unit / Total</th><th>MOQ</th><th>Status &amp; Instructions</th><th>Doc</th>${isOwner || isMgr ? raw('<th>Review / Approval</th>') : ''}</tr></thead><tbody>
         ${quotes.map((q) => h`<tr>
           <td><strong>${q.supplier_name}</strong>${q.supplier_contact ? h`<br><small>${q.supplier_contact}</small>` : ''}${q.product_summary ? h`<br><small>${q.product_summary}</small>` : ''}<br><small class="muted">By ${q.created_by_name}</small></td>
-          <td>${q.currency} ${q.unit_price || '—'} / unit<br><small>Supplier Total: ${q.supplier_total || '—'}</small>${(isOwner || isMgr) && q.customer_price ? h`<br><small><strong>Customer: ${q.currency} ${q.customer_price}</strong></small>` : ''}</td>
+          <td>${q.currency} ${q.unit_price || '—'} / unit<br><small>Supplier Total: ${q.supplier_total || '—'}</small>${(isOwner || isMgr || q.status === 'approved') && q.customer_price ? h`<br><small><strong>Customer: ${q.currency} ${q.customer_price}</strong></small>` : ''}</td>
           <td>${q.moq || '—'}</td>
-          <td><span class="badge q-${q.status}">${QUOTE_STATUS_LABELS[q.status] || q.status}</span>${q.approved_by ? h`<br><small>Approved: ${q.approved_by}</small>` : q.reviewed_by ? h`<br><small>Reviewed: ${q.reviewed_by}</small>` : ''}</td>
+          <td>
+            <span class="badge q-${q.status}">${QUOTE_STATUS_LABELS[q.status] || q.status}</span>
+            ${q.approved_by ? h`<br><small>Approved: ${q.approved_by}</small>` : q.reviewed_by ? h`<br><small>Reviewed: ${q.reviewed_by}</small>` : ''}
+            ${q.notes ? h`<div class="review-msg msg-${q.status}">${q.notes}</div>` : ''}
+          </td>
           <td>${q.file_stored ? h`<a href="/admin/quotations/${q.id}/file">${q.file_name || 'Download'}</a>` : '—'}</td>
           ${isOwner || isMgr ? h`<td>
-            <form method="post" action="/admin/quotations/${q.id}/review" class="inline-form">
+            <form method="post" action="/admin/quotations/${q.id}/review" class="review-form">
               <input type="hidden" name="_csrf" value="${req.session.csrf}">
-              <input type="number" step="0.01" min="0" name="customer_price" value="${q.customer_price || ''}" placeholder="Cust. price" class="input-sm">
-              <select name="status">
-                <option value="manager_reviewed"${q.status === 'manager_reviewed' ? raw(' selected') : ''}>Mark Reviewed</option>
-                <option value="revision_needed"${q.status === 'revision_needed' ? raw(' selected') : ''}>Needs Revision</option>
-                ${canApproveQuote ? h`<option value="approved"${q.status === 'approved' ? raw(' selected') : ''}>Approve Final</option>` : ''}
-                <option value="rejected"${q.status === 'rejected' ? raw(' selected') : ''}>Reject</option>
-              </select>
-              <button class="btn btn-sm btn-primary" type="submit">Save</button>
+              <div class="inline-form">
+                <input type="number" step="0.01" min="0" name="customer_price" value="${q.customer_price || ''}" placeholder="Cust. price" class="input-sm">
+                <select name="status">
+                  <option value="manager_reviewed"${q.status === 'manager_reviewed' ? raw(' selected') : ''}>Mark Reviewed</option>
+                  <option value="revision_needed"${q.status === 'revision_needed' ? raw(' selected') : ''}>Needs Revision</option>
+                  ${canApproveQuote ? h`<option value="approved"${q.status === 'approved' ? raw(' selected') : ''}>Approve Final</option>` : ''}
+                  <option value="rejected"${q.status === 'rejected' ? raw(' selected') : ''}>Reject</option>
+                </select>
+                <button class="btn btn-sm btn-primary" type="submit">Save</button>
+              </div>
+              <textarea name="review_note" rows="2" maxlength="3000" class="review-note-box" placeholder="Message to team member (e.g. Send quote to customer, or Negotiate price lower)...">${q.notes || ''}</textarea>
             </form>
           </td>` : ''}
         </tr>`)}
-      </tbody></table></div>` : h`<p class="empty-chart">No supplier quotations added yet.</p>`}
+      </tbody></table></div>` : h`<p class="empty-chart">No supplier quotations submitted by team members yet.</p>`}
 
-      <form method="post" action="/admin/inquiries/${r.id}/quotations" enctype="multipart/form-data" class="sub-form">
+      ${req.session.role === 'employee' ? h`<form method="post" action="/admin/inquiries/${r.id}/quotations" enctype="multipart/form-data" class="sub-form">
         <input type="hidden" name="_csrf" value="${req.session.csrf}">
         <h3>+ Add Supplier Details &amp; Upload Quotation</h3>
         <div class="form-grid-2">
@@ -345,7 +352,7 @@ router.get('/inquiries/:id', requireAuth, wrap(async (req, res) => {
           <label class="wide">Upload Supplier Quotation File (PDF / Excel / Image &middot; max 5 MB)<input type="file" name="file" accept=".pdf,.jpg,.jpeg,.png,.webp,.doc,.docx,.xls,.xlsx"></label>
         </div>
         <button class="btn btn-accent" type="submit">Submit Supplier Quotation</button>
-      </form>
+      </form>` : ''}
     </div>
 
     <div class="panel">
@@ -483,7 +490,7 @@ router.post('/project-files/:id/delete', requireAuth, requireRoles('owner'), req
 }));
 
 // ---------- QUOTATIONS (/admin/quotations) ----------
-router.post('/inquiries/:id/quotations', requireAuth, handleDocUpload, requireCsrf, wrap(async (req, res) => {
+router.post('/inquiries/:id/quotations', requireAuth, requireRoles('employee'), handleDocUpload, requireCsrf, wrap(async (req, res) => {
   const id = parseInt(req.params.id, 10) || 0;
   const r = await db.getInquiry(id);
   if (!r || !auth.canAccessInquiry(req.session, r)) return res.sendStatus(403);
@@ -532,13 +539,23 @@ router.post('/quotations/:id/review', requireAuth, requireRoles('owner', 'manage
     return res.status(403).send(page('Owner Approval Required', h`<div class="panel"><p class="alert">Final customer quotation approval is restricted to Owners (see Owner System Settings).</p><a href="/admin/inquiries/${q.inquiry_id}">Back</a></div>`, req.session, 'quotations'));
   }
   if (!['manager_reviewed', 'revision_needed', 'approved', 'rejected'].includes(status)) status = 'manager_reviewed';
-  const patch = { status, reviewed_by: req.session.full_name || req.session.username };
-  if (status === 'approved') patch.approved_by = req.session.full_name || req.session.username;
+  const reviewerName = req.session.full_name || req.session.username;
+  const reviewNote = String(req.body.review_note || '').trim().slice(0, 3000);
+  const patch = { status, reviewed_by: reviewerName, notes: reviewNote || null };
+  if (status === 'approved') patch.approved_by = reviewerName;
   if (req.body.customer_price !== undefined && req.body.customer_price !== '' && !Number.isNaN(Number(req.body.customer_price))) {
     patch.customer_price = Math.max(0, Number(req.body.customer_price));
   }
   await db.updateQuotation(qid, patch);
-  await db.logActivity(req.session.username, `quotation ${status}`, 'quotation', qid, `${q.supplier_name}`);
+  if (reviewNote && reviewNote !== (q.notes || '')) {
+    await db.addInquiryNote({
+      inquiry_id: q.inquiry_id,
+      author_name: reviewerName,
+      author_role: req.session.role,
+      note: `[Quotation ${QUOTE_STATUS_LABELS[status] || status} — ${q.supplier_name}]: ${reviewNote}`,
+    });
+  }
+  await db.logActivity(req.session.username, `quotation ${status}`, 'quotation', qid, `${q.supplier_name}${reviewNote ? ': ' + reviewNote.slice(0, 120) : ''}`);
   res.redirect(303, req.get('referer') && req.get('referer').includes('/quotations') ? '/admin/quotations' : `/admin/inquiries/${q.inquiry_id}`);
 }));
 
@@ -567,14 +584,18 @@ router.get('/quotations', requireAuth, wrap(async (req, res) => {
       <a class="btn btn-sm ${status === 'approved' ? 'btn-primary' : 'btn-ghost'}" href="/admin/quotations?status=approved">Approved</a>
     </div>
   </div>
-  <div class="tablewrap"><table><thead><tr><th>Project</th><th>Supplier</th><th>Submitted By</th><th>Supplier Total</th>${req.session.role !== 'employee' ? raw('<th>Customer Price</th>') : ''}<th>Status</th><th>Date</th></tr></thead><tbody>
+  <div class="tablewrap"><table><thead><tr><th>Project</th><th>Supplier</th><th>Submitted By</th><th>Supplier Total</th>${req.session.role !== 'employee' ? raw('<th>Customer Price</th>') : ''}<th>Status &amp; Instructions</th><th>Date</th></tr></thead><tbody>
   ${rows.length ? rows.map((q) => h`<tr>
     <td><a href="/admin/inquiries/${q.inquiry_id}"><strong>Project #${q.inquiry_id}</strong></a></td>
     <td><strong>${q.supplier_name}</strong>${q.moq ? h`<br><small>MOQ: ${q.moq}</small>` : ''}</td>
     <td>${q.created_by_name}</td>
     <td>${q.currency} ${q.supplier_total || q.unit_price || '—'}</td>
     ${req.session.role !== 'employee' ? h`<td>${q.customer_price ? `${q.currency} ${q.customer_price}` : '—'}</td>` : ''}
-    <td><span class="badge q-${q.status}">${QUOTE_STATUS_LABELS[q.status] || q.status}</span></td>
+    <td>
+      <span class="badge q-${q.status}">${QUOTE_STATUS_LABELS[q.status] || q.status}</span>
+      ${req.session.role === 'employee' && q.status === 'approved' && q.customer_price ? h`<br><small><strong>Customer Price: ${q.currency} ${q.customer_price}</strong></small>` : ''}
+      ${q.notes ? h`<div class="review-msg msg-${q.status}">${q.notes}</div>` : ''}
+    </td>
     <td><small>${q.created_at}</small></td>
   </tr>`) : h`<tr><td colspan="${req.session.role !== 'employee' ? 7 : 6}">No quotations found.</td></tr>`}
   </tbody></table></div>
