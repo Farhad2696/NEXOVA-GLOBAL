@@ -32,7 +32,10 @@
 /* Quote form dynamic category backdrop */
 .quote-backdrop{position:relative;isolation:isolate;overflow:hidden;background:#0B1F3A}
 .quote-backdrop::before{content:"";position:absolute;inset:0;z-index:-2;background-size:cover;background-position:center;background-attachment:fixed;transition:background-image .35s ease}
-.quote-backdrop::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(8,23,44,.66) 0%,rgba(8,23,44,.76) 100%)}
+.quote-backdrop::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(8,23,44,.46) 0%,rgba(8,23,44,.62) 100%)}
+.quote-backdrop .form-card,.quote-backdrop .side-card{background:rgba(255,255,255,.8);-webkit-backdrop-filter:blur(12px) saturate(130%);backdrop-filter:blur(12px) saturate(130%);border:1px solid rgba(255,255,255,.45);box-shadow:0 18px 48px rgba(4,15,32,.32)}
+.quote-backdrop .field input[type=text],.quote-backdrop .field input[type=email],.quote-backdrop .field input[type=tel],.quote-backdrop .field select,.quote-backdrop .field textarea,.quote-backdrop .field input[type=file]{background:rgba(255,255,255,.86);border-color:rgba(148,163,184,.55)}
+.quote-backdrop .field input:focus,.quote-backdrop .field select:focus,.quote-backdrop .field textarea:focus{background:rgba(255,255,255,.97)}
 @media (max-width:900px){.quote-backdrop::before{background-attachment:scroll}}
 .qbg-default::before{background-image:url('/img/hero-port.jpg')}
 .qbg-luggage-travel-products::before{background-image:url('/img/cat/luggage-travel-products.jpg')}
