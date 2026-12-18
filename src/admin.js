@@ -89,15 +89,15 @@ function requireCsrf(req, res, next) {
 const loginLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 20, standardHeaders: true, legacyHeaders: false, message: 'Too many attempts. Try again later.' });
 
 // ---------- login / logout ----------
-const loginForm = (csrf, error) => page('Sign in', h`<section class="login">
-  <div class="login-brand"><span class="crm-logo">N</span><div><h1>Staff Sign In</h1><p>NEXOVA GLOBAL Portal</p></div></div>
+const loginForm = (csrf, error) => page('Team Member Login', h`<section class="login">
+  <div class="login-brand"><span class="crm-logo">N</span><div><h1>Team Member Login</h1><p>NEXOVA GLOBAL | Internal Portal</p></div></div>
   ${error ? h`<p class="alert" role="alert">${error}</p>` : ''}
   ${config.adminPasswordHash ? '' : h`<p class="alert">Primary Owner login requires <code>ADMIN_PASSWORD_HASH</code> in Environment Variables.</p>`}
   ${db.mode === 'unconfigured' ? h`<p class="alert">Database not connected: add Supabase variables in Vercel Environment Variables.</p>` : ''}
   <form method="post" action="/admin/login" autocomplete="off"><input type="hidden" name="_csrf" value="${csrf}">
     <label>Username<input name="username" required maxlength="64" autocomplete="username"></label>
     <label>Password<input type="password" name="password" required maxlength="200" autocomplete="current-password"></label>
-    <button class="btn btn-primary btn-block" type="submit">Sign in</button>
+    <button class="btn btn-primary btn-block" type="submit">Login to Portal</button>
   </form>
 </section>`);
 
