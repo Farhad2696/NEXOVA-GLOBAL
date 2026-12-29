@@ -1,6 +1,26 @@
 (function () {
   'use strict';
 
+  // ---- Site-wide Day / Night theme toggle (default: dark / night) ----
+  var themeBtn = document.querySelector('[data-theme-toggle]');
+  var htmlRoot = document.documentElement;
+  function syncThemeLabel(mode) {
+    if (!themeBtn) return;
+    var isDark = mode !== 'light';
+    themeBtn.setAttribute('aria-label', isDark ? 'Switch to day mode' : 'Switch to night mode');
+    themeBtn.setAttribute('aria-pressed', isDark ? 'true' : 'false');
+    themeBtn.setAttribute('title', isDark ? 'Switch to day mode' : 'Switch to night mode');
+  }
+  syncThemeLabel(htmlRoot.getAttribute('data-theme') || 'dark');
+  if (themeBtn) {
+    themeBtn.addEventListener('click', function () {
+      var next = htmlRoot.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+      htmlRoot.setAttribute('data-theme', next);
+      document.cookie = 'ng_theme=' + next + '; Path=/; Max-Age=31536000; SameSite=Lax';
+      syncThemeLabel(next);
+    });
+  }
+
   // ---- Mobile navigation ----
   var toggle = document.querySelector('.nav-toggle');
   var nav = document.getElementById('primary-nav');

@@ -66,13 +66,21 @@ app.use(express.static(path.join(__dirname, 'public'), {
 }));
 
 // ---------- Parsers (small limits) ----------
-app.use((req, res, next) => { req.cookies = sec.parseCookies(req); next(); });
+app.use((req, res, next) => {
+  req.cookies = sec.parseCookies(req);
+  res.locals.theme = req.cookies.ng_theme === 'light' ? 'light' : 'dark';
+  next();
+});
 app.use(express.urlencoded({ extended: false, limit: '64kb', parameterLimit: 100 }));
 
 const sendHtml = (res, html, { form = false, status = 200 } = {}) => {
+  const theme = res.locals && res.locals.theme === 'light' ? 'light' : 'dark';
+  const out = typeof html === 'string'
+    ? html.replace('<html lang="en" data-theme="dark">', `<html lang="en" data-theme="${theme}">`)
+    : html;
   res.status(status).set('Content-Type', 'text/html; charset=utf-8');
   res.set('Cache-Control', form ? 'no-store' : 'public, max-age=0, must-revalidate');
-  res.send(html);
+  res.send(out);
 };
 const formCtx = (req, res) => ({ csrf: sec.csrfToken(req, res), ts: sec.issueTs() });
 const page = (fn, { form = false } = {}) => (req, res) => sendHtml(res, fn(form ? formCtx(req, res) : {}, req), { form });

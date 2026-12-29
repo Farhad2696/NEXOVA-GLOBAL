@@ -54,6 +54,10 @@ function header(path) {
           <ul class="sub">${services.map((s) => h`<li><a href="/services/${s.slug}">${s.title}</a></li>`)}</ul></li>`
     : h`<li><a href="${n.href}" ${raw(active(n.href))}>${n.label}</a></li>`)}
       </ul>
+      <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch to day mode" title="Day / Night mode">
+        <svg class="ic-sun" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg>
+        <svg class="ic-moon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+      </button>
       <a class="btn btn-accent nav-cta" href="/request-a-quote">Request a Quote</a>
     </nav>
   </div>
@@ -131,7 +135,7 @@ function layout(page) {
   };
   const schemas = [orgSchema, ...(page.schema || [])];
   return h`<!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -153,6 +157,7 @@ ${config.gaId ? h`<meta name="ga-id" content="${config.gaId}">` : ''}
 <link rel="stylesheet" href="/css/style.css?v=5">
 <link rel="stylesheet" href="/css/categories.css?v=6">
 <link rel="stylesheet" href="/css/landing.css?v=1">
+<link rel="stylesheet" href="/css/theme.css?v=1">
 ${schemas.map((s) => raw(`<script type="application/ld+json">${JSON.stringify(s).replace(/</g, '\\u003c')}</script>`))}
 </head>
 <body>
@@ -161,7 +166,7 @@ ${header(page.path)}
 ${page.body}
 </main>
 ${footer()}
-<script src="/js/main.js?v=3" defer></script>
+<script src="/js/main.js?v=4" defer></script>
 </body>
 </html>`.s;
 }
