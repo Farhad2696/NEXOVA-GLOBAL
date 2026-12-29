@@ -40,6 +40,14 @@ const handleDocUpload = (req, res, next) => docUpload(req, res, (err) => {
 
 router.use((req, res, next) => {
   res.set({ 'Cache-Control': 'no-store, no-cache, must-revalidate', 'Pragma': 'no-cache', 'X-Robots-Tag': 'noindex, nofollow' });
+  const theme = res.locals && res.locals.theme === 'light' ? 'light' : 'dark';
+  const origSend = res.send.bind(res);
+  res.send = (body) => {
+    if (typeof body === 'string' && body.includes('<html lang="en" data-theme="dark">')) {
+      body = body.replace('<html lang="en" data-theme="dark">', `<html lang="en" data-theme="${theme}">`);
+    }
+    return origSend(body);
+  };
   next();
 });
 

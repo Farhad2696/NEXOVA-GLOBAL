@@ -49,11 +49,13 @@ function navForRole(role) {
   ];
 }
 
+const themeToggleBtn = () => raw(`<button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch to day mode" title="Day / Night mode"><svg class="ic-sun" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg><svg class="ic-moon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg></button>`);
+
 function page(title, content, session, activeNav = '') {
   if (!session) {
-    return h`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex, nofollow"><title>${title} | NEXOVA GLOBAL</title><link rel="icon" href="/img/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/css/admin.css?v=9"><script src="/js/admin.js?v=5" defer></script></head>
-<body class="auth-body"><header class="adm-topbar"><strong>NEXOVA GLOBAL | Internal Portal</strong></header>
+    return h`<!DOCTYPE html><html lang="en" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow"><title>${title} | NEXOVA GLOBAL</title><link rel="icon" href="/img/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/css/admin.css?v=10"><script src="/js/admin.js?v=6" defer></script></head>
+<body class="auth-body"><header class="adm-topbar"><strong>NEXOVA GLOBAL | Internal Portal</strong>${themeToggleBtn()}</header>
 <main class="adm-shell">${content}</main></body></html>`.s;
   }
 
@@ -63,8 +65,8 @@ function page(title, content, session, activeNav = '') {
   const quoteBadge = session.notifs && session.notifs.quotationsBadge ? session.notifs.quotationsBadge : 0;
   const badgeFor = (id) => (id === 'inquiries' ? inqBadge : id === 'quotations' ? quoteBadge : 0);
 
-  return h`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex, nofollow"><title>${title} | NEXOVA Portal</title><link rel="icon" href="/img/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/css/admin.css?v=9"><script src="/js/admin.js?v=5" defer></script></head>
+  return h`<!DOCTYPE html><html lang="en" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow"><title>${title} | NEXOVA Portal</title><link rel="icon" href="/img/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/css/admin.css?v=10"><script src="/js/admin.js?v=6" defer></script></head>
 <body class="crm-body">
 <div class="crm-layout">
   <aside class="crm-sidebar" id="crm-sidebar">
@@ -94,6 +96,7 @@ function page(title, content, session, activeNav = '') {
       <button type="button" class="crm-menu-btn" id="crm-menu-btn" aria-label="Toggle menu" aria-expanded="false">${icon('menu')}</button>
       <div class="crm-header-title"><h1>${title}</h1></div>
       <div class="crm-header-actions">
+        ${themeToggleBtn()}
         ${session.role === 'owner' ? h`<a class="btn btn-sm btn-accent" href="/admin/employees/new">+ Add Staff</a>` : ''}
         ${session.role === 'owner' || session.role === 'manager' ? h`<a class="btn btn-sm btn-primary" href="/admin/inquiries/new">+ New Customer Record</a>` : ''}
       </div>

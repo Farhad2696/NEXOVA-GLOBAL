@@ -1,6 +1,24 @@
 (function () {
   'use strict';
+  function syncThemeLabel(mode) {
+    var btn = document.querySelector('[data-theme-toggle]');
+    if (!btn) return;
+    var isDark = mode !== 'light';
+    btn.setAttribute('aria-label', isDark ? 'Switch to day mode' : 'Switch to night mode');
+    btn.setAttribute('aria-pressed', isDark ? 'true' : 'false');
+    btn.setAttribute('title', isDark ? 'Switch to day mode' : 'Switch to night mode');
+  }
+  syncThemeLabel(document.documentElement.getAttribute('data-theme') || 'dark');
+
   document.addEventListener('click', function (e) {
+    var themeBtn = e.target.closest('[data-theme-toggle]');
+    if (themeBtn) {
+      var next = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', next);
+      document.cookie = 'ng_theme=' + next + '; Path=/; Max-Age=31536000; SameSite=Lax';
+      syncThemeLabel(next);
+      return;
+    }
     var confirmEl = e.target.closest('[data-confirm]');
     if (confirmEl && !window.confirm(confirmEl.getAttribute('data-confirm'))) {
       e.preventDefault();

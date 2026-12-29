@@ -163,3 +163,173 @@ tr:last-child td{border-bottom:0}
 .row-notif{display:inline-block;padding:.1rem .45rem;border-radius:999px;background:#ef4444;color:#fff;font-size:.66rem;font-weight:800;vertical-align:middle;margin-left:.3rem}
 .row-has-notif td{background:#fffafa}
 
+
+/* ============================================================================
+   Day / Night Theme Toggle + Login Backdrop + Full Dark Mode Portal Theme
+   ============================================================================ */
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #0B1F3A;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 200ms ease, border-color 200ms ease;
+}
+.theme-toggle:hover { background: #e2e8f0; }
+.theme-toggle svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+[data-theme="dark"] .theme-toggle .ic-moon { display: none; }
+[data-theme="dark"] .theme-toggle .ic-sun  { display: block; }
+[data-theme="light"] .theme-toggle .ic-sun { display: none; }
+[data-theme="light"] .theme-toggle .ic-moon { display: block; }
+
+/* Login Page — HD night container sea port background + glass login card */
+.adm-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.auth-body {
+  position: relative;
+  min-height: 100vh;
+  background: url('/img/hero-port.jpg') center/cover no-repeat fixed #000000;
+}
+.auth-body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background: rgba(6, 14, 26, 0.68);
+  pointer-events: none;
+  z-index: 0;
+}
+.auth-body .adm-topbar,
+.auth-body .adm-shell {
+  position: relative;
+  z-index: 1;
+}
+.auth-body .adm-topbar {
+  background: rgba(11, 17, 27, 0.72);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+  color: #F5F5F5;
+}
+.auth-body .login {
+  background: rgba(24, 24, 24, 0.76);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #F5F5F5;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.48);
+}
+.auth-body .login h1,
+.auth-body .login label { color: #F5F5F5; }
+.auth-body .login p { color: #CBD5E1; }
+.auth-body .login input {
+  background: rgba(39, 39, 39, 0.85);
+  border-color: #525252;
+  color: #FFFFFF;
+}
+.auth-body .login input:focus { border-color: #19B2C2; }
+
+[data-theme="light"].auth-body::before { background: rgba(11, 27, 48, 0.42); }
+[data-theme="light"].auth-body .login,
+[data-theme="light"] .auth-body .login {
+  background: rgba(255, 255, 255, 0.84);
+  border-color: rgba(255, 255, 255, 0.7);
+  color: #0B1F3A;
+}
+[data-theme="light"] .auth-body .login h1,
+[data-theme="light"] .auth-body .login label { color: #0B1F3A; }
+[data-theme="light"] .auth-body .login p { color: #475569; }
+[data-theme="light"] .auth-body .login input {
+  background: rgba(255, 255, 255, 0.92);
+  border-color: #cbd5e1;
+  color: #0B1F3A;
+}
+
+/* Dark Mode for Authenticated Admin / ERP Portal */
+[data-theme="dark"] .crm-body {
+  background: #000000;
+  color: #F5F5F5;
+}
+[data-theme="dark"] .crm-sidebar {
+  background: #0B0B0B;
+  border-right: 1px solid #272727;
+}
+[data-theme="dark"] .crm-header {
+  background: #0F0F0F;
+  border-bottom: 1px solid #272727;
+  color: #F5F5F5;
+}
+[data-theme="dark"] .crm-header h1 { color: #F5F5F5; }
+[data-theme="dark"] .crm-menu-btn { color: #F5F5F5; }
+[data-theme="dark"] .theme-toggle {
+  background: #181818;
+  border-color: #313131;
+  color: #F5F5F5;
+}
+[data-theme="dark"] .theme-toggle:hover { background: #272727; border-color: #525252; }
+[data-theme="dark"] .crm-content { background: #000000; }
+[data-theme="dark"] .panel,
+[data-theme="dark"] .kpi,
+[data-theme="dark"] .kpi-card,
+[data-theme="dark"] .stat {
+  background: #181818;
+  border-color: #313131;
+  color: #F5F5F5;
+}
+[data-theme="dark"] .panel h2,
+[data-theme="dark"] .panel h3,
+[data-theme="dark"] .kpi-val,
+[data-theme="dark"] .stat b,
+[data-theme="dark"] table strong { color: #F5F5F5; }
+[data-theme="dark"] .kpi-lbl,
+[data-theme="dark"] .kpi-sub,
+[data-theme="dark"] .stat span,
+[data-theme="dark"] .muted,
+[data-theme="dark"] small { color: #9B9B9B; }
+[data-theme="dark"] table th {
+  background: #1F1F1F;
+  color: #CFCFCF;
+  border-color: #313131;
+}
+[data-theme="dark"] table td {
+  color: #E5E7EB;
+  border-color: #272727;
+}
+[data-theme="dark"] table a { color: #45B2BB; }
+[data-theme="dark"] input,
+[data-theme="dark"] select,
+[data-theme="dark"] textarea {
+  background: #1F1F1F;
+  border-color: #3D3D3D;
+  color: #F5F5F5;
+}
+[data-theme="dark"] input::placeholder,
+[data-theme="dark"] textarea::placeholder { color: #858585; }
+[data-theme="dark"] label { color: #E5E7EB; }
+[data-theme="dark"] .btn-ghost {
+  background: #1F1F1F;
+  border-color: #3D3D3D;
+  color: #F5F5F5;
+}
+[data-theme="dark"] .btn-ghost:hover { background: #272727; }
+[data-theme="dark"] .mini-list li,
+[data-theme="dark"] .activity-list li { border-color: #272727; color: #E5E7EB; }
+[data-theme="dark"] .row-has-notif td { background: rgba(239, 68, 68, 0.14); }
+[data-theme="dark"] .sep { border-color: #272727; }
+[data-theme="dark"] .cred-box,
+[data-theme="dark"] .review-msg { background: #1F1F1F; border-color: #3D3D3D; color: #E5E7EB; }
