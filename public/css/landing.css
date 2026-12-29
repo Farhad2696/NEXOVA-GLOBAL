@@ -242,3 +242,113 @@
   .lp-market-card img { width: 100%; height: 160px; }
   .lp-btn { min-height: 44px; }
 }
+
+/* Compact 2-column footer after removing Services & Company columns */
+.footer-grid.footer-grid-compact {
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  gap: 48px;
+}
+@media (max-width: 768px) {
+  .footer-grid.footer-grid-compact {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+}
+
+/* Client Reviews (Featured + Stacked Buyer Cards) */
+.lp-reviews-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 20px;
+  align-items: stretch;
+}
+.lp-review-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.lp-review-card {
+  background: var(--lp-surface);
+  border: 1px solid var(--lp-border);
+  border-radius: 16px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  transition: border-color 250ms var(--lp-ease), background 250ms var(--lp-ease);
+}
+.lp-review-card:hover {
+  border-color: var(--lp-border-hover);
+  background: var(--lp-subtle);
+}
+.lp-review-feat {
+  padding: 36px;
+  justify-content: space-between;
+}
+.lp-stars {
+  color: #F5B942;
+  font-size: 16px;
+  letter-spacing: 2px;
+  line-height: 1;
+}
+.lp-quote {
+  margin: 0;
+  font-size: 24px;
+  line-height: 34px;
+  font-weight: 400;
+  color: var(--lp-text);
+}
+.lp-quote-sm {
+  margin: 0;
+  font-size: 15px;
+  line-height: 23px;
+  color: var(--lp-text-2);
+}
+.lp-reviewer {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: auto;
+  padding-top: 8px;
+}
+.lp-reviewer strong {
+  display: block;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--lp-text);
+  line-height: 20px;
+}
+.lp-reviewer span {
+  display: block;
+  font-size: 13px;
+  color: var(--lp-text-3);
+  line-height: 18px;
+}
+.lp-rev-av {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--lp-accent);
+  color: #FFFFFF;
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+.lp-rev-tag {
+  margin-left: auto;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  background: rgba(24, 141, 151, 0.18);
+  color: var(--lp-accent-text);
+  border: 1px solid rgba(69, 178, 187, 0.35);
+  white-space: nowrap;
+}
+@media (max-width: 960px) {
+  .lp-reviews-grid { grid-template-columns: 1fr; }
+  .lp-review-feat { padding: 24px; }
+  .lp-quote { font-size: 20px; line-height: 28px; }
+}

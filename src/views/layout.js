@@ -68,24 +68,12 @@ function footer() {
   const socials = [['LinkedIn', b.linkedin], ['YouTube', b.youtube], ['Instagram', b.instagram], ['Facebook', b.facebook]].filter((s) => s[1]);
   return h`
 <footer class="site-footer">
-  <div class="container footer-grid">
+  <div class="container footer-grid footer-grid-compact">
     <div>
       ${brandLink(true)}
       <p class="footer-tag">${b.tagline}</p>
       <p class="muted-light">A China-based sourcing and export partner helping international businesses connect with manufacturers, coordinate procurement, arrange factory and quality checks, customize products and manage export logistics.</p>
       ${socials.length ? h`<ul class="social">${socials.map((s) => h`<li><a href="${s[1]}" rel="noopener noreferrer" target="_blank">${s[0]}</a></li>`)}</ul>` : ''}
-    </div>
-    <div>
-      <h2 class="footer-h">Services</h2>
-      <ul class="flist">${services.slice(0, 8).map((s) => h`<li><a href="/services/${s.slug}">${s.title}</a></li>`)}<li><a href="/services">All services</a></li></ul>
-    </div>
-    <div>
-      <h2 class="footer-h">Company</h2>
-      <ul class="flist">
-        <li><a href="/about">About Us</a></li><li><a href="/products">Products &amp; Industries</a></li><li><a href="/factory-visits">Factory Visits</a></li>
-        <li><a href="/how-it-works">How It Works</a></li><li><a href="/markets">Markets We Serve</a></li><li><a href="/insights">Insights</a></li>
-        <li><a href="/faqs">FAQs</a></li><li><a href="/contact">Contact Us</a></li><li><a href="/request-a-quote">Request a Quote</a></li><li><a href="/track-request">Track Request Status</a></li>
-      </ul>
     </div>
     <div>
       <h2 class="footer-h">Contact</h2>
@@ -156,8 +144,8 @@ ${config.gaId ? h`<meta name="ga-id" content="${config.gaId}">` : ''}
 <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/css/style.css?v=5">
 <link rel="stylesheet" href="/css/categories.css?v=6">
-<link rel="stylesheet" href="/css/landing.css?v=1">
-<link rel="stylesheet" href="/css/theme.css?v=1">
+<link rel="stylesheet" href="/css/landing.css?v=2">
+<link rel="stylesheet" href="/css/theme.css?v=2">
 ${schemas.map((s) => raw(`<script type="application/ld+json">${JSON.stringify(s).replace(/</g, '\\u003c')}</script>`))}
 </head>
 <body>

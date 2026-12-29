@@ -241,6 +241,52 @@ function home(ctx) {
       </article>`)}
     </div>
   </div></section>
+
+  <div class="lp-divider"></div>
+
+  <section class="lp-section" id="reviews"><div class="container">
+    <div class="lp-head">
+      <h2 class="lp-h2">What importers say about<br>working with our China team</h2>
+      <p class="lp-lead">Clear quotes, honest inspection reporting and steady communication from first sample to container loading.</p>
+    </div>
+    <div class="lp-reviews-grid">
+      <article class="lp-review-card lp-review-feat">
+        <div class="lp-stars" aria-label="5 out of 5 stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+        <blockquote class="lp-quote">&ldquo;Having one bilingual team verify three Shenzhen factories and send full inspection videos before our balance payment saved us weeks of guesswork. Every carton matched our approved sample on arrival.&rdquo;</blockquote>
+        <div class="lp-reviewer">
+          <span class="lp-rev-av">DM</span>
+          <div><strong>Daniel Mercer</strong><span>Operations Director, Home &amp; Kitchen Importer &middot; United Kingdom</span></div>
+          <span class="lp-rev-tag">Verified Order</span>
+        </div>
+      </article>
+      <div class="lp-review-stack">
+        <article class="lp-review-card">
+          <div class="lp-stars" aria-label="5 out of 5 stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+          <blockquote class="lp-quote-sm">&ldquo;They consolidated orders from two Yiwu suppliers and one Dongguan factory into a single 40ft container and handled the packing list smoothly.&rdquo;</blockquote>
+          <div class="lp-reviewer">
+            <span class="lp-rev-av">SH</span>
+            <div><strong>Sarah Hendricks</strong><span>Retail Buyer, Luggage &amp; Travel &middot; United States</span></div>
+          </div>
+        </article>
+        <article class="lp-review-card">
+          <div class="lp-stars" aria-label="5 out of 5 stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+          <blockquote class="lp-quote-sm">&ldquo;Our factory visit week included airport pickup, hotel near the market and halal meals arranged in advance. We finalized our OEM packaging supplier in four days.&rdquo;</blockquote>
+          <div class="lp-reviewer">
+            <span class="lp-rev-av">TA</span>
+            <div><strong>Tariq Al-Mansoor</strong><span>Managing Partner, Electronics Accessories &middot; Australia</span></div>
+          </div>
+        </article>
+        <article class="lp-review-card">
+          <div class="lp-stars" aria-label="5 out of 5 stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+          <blockquote class="lp-quote-sm">&ldquo;Transparent unit pricing and fast responses when we requested custom private-label boxes. Knowing the exact milestone status online kept our whole team aligned.&rdquo;</blockquote>
+          <div class="lp-reviewer">
+            <span class="lp-rev-av">LK</span>
+            <div><strong>Lukas Keller</strong><span>Procurement Lead, Industrial &amp; Hardware &middot; Germany</span></div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </div></section>
 </div>
 
 <section class="section quote-section quote-backdrop ${ctx.quick && ctx.quick.values && SLUG_BY_CATEGORY[ctx.quick.values.product] ? 'qbg-' + SLUG_BY_CATEGORY[ctx.quick.values.product] : 'qbg-default'}" id="quote" data-quote-backdrop><div class="container quote-grid">
