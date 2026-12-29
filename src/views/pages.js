@@ -78,78 +78,170 @@ function heroArt() {
 
 // ---------------------------------------------------------------- HOME
 function home(ctx) {
+  const firstCat = products[0];
   const body = h`
-<section class="hero hero-photo"><div class="container hero-grid">
-  <div class="hero-copy">
-    <p class="eyebrow">${b.name}</p>
-    <h1>${b.tagline}</h1>
-    <p class="hero-sub">Connecting Global Businesses with Reliable Chinese Manufacturers.</p>
-    <p class="hero-text">We help businesses source products, identify suppliers, coordinate factory visits, manage procurement, arrange quality checks and coordinate exports from China.</p>
-    <div class="btn-row">
-      <a class="btn btn-accent btn-lg" href="/request-a-quote">Request a Quote</a>
-      <a class="btn btn-outline-light btn-lg" href="/services">Explore Our Services</a>
-      <a class="btn btn-outline-light btn-lg" href="/factory-visits#book">Plan a Factory Visit</a>
+<div class="lp-page">
+  <section class="lp-hero"><div class="container">
+    <div class="lp-hero-grid">
+      <div class="lp-hero-stack">
+        <h1 class="lp-h1">Source from China<br>with ground level clarity</h1>
+        <p class="lp-hero-sub">We help buyers across North America, the UK, Europe and Oceania verify factories, compare supplier quotes, inspect goods and ship containers with full written documentation before work starts.</p>
+        <div class="lp-cta-row">
+          <a class="lp-btn lp-btn-primary" href="/request-a-quote">Request a quote ${icon('arrow')}</a>
+          <a class="lp-btn lp-btn-secondary" href="/factory-visits#book">Plan a factory visit</a>
+          <a class="lp-btn lp-btn-secondary" href="/track-request">Track request</a>
+        </div>
+      </div>
+      <div class="hero-visual">${heroArt()}</div>
     </div>
-    <ul class="hero-points"><li>${icon('check')} China-based coordination</li><li>${icon('check')} Supplier verification</li><li>${icon('check')} Inspection &amp; export support</li></ul>
-  </div>
-  <div class="hero-visual">${heroArt()}</div>
-</div></section>
+    <div class="lp-hero-stats">
+      <div class="lp-stat-card"><span class="lp-stat-val lp-mono">${services.length}</span><span class="lp-stat-lbl">Sourcing services</span><span class="lp-stat-sub">From supplier search to export shipping</span></div>
+      <div class="lp-stat-card"><span class="lp-stat-val lp-mono">${products.length}</span><span class="lp-stat-lbl">Product categories</span><span class="lp-stat-sub">Including custom and unlisted goods</span></div>
+      <div class="lp-stat-card"><span class="lp-stat-val lp-mono">4</span><span class="lp-stat-lbl">Target buyer regions</span><span class="lp-stat-sub">North America, UK, Europe and Oceania</span></div>
+      <div class="lp-stat-card"><span class="lp-stat-val lp-mono">1 day</span><span class="lp-stat-lbl">Response commitment</span><span class="lp-stat-sub">Written replies Mon to Sat UTC+8</span></div>
+    </div>
+  </div></section>
 
-<section class="section"><div class="container intro-grid">
-  <div><p class="eyebrow dark">Who we are</p><h2>A local business partner in China, not just a product catalogue</h2></div>
-  <div><p>NEXOVA GLOBAL helps international businesses source, procure, inspect, customize and export products from China. With local market knowledge and on-the-ground coordination, we help buyers communicate with suppliers, assess manufacturing options, manage orders and coordinate shipments.</p>
-  <p>Importers, wholesalers, distributors, retailers, manufacturers, SMEs and e-commerce businesses use us to make buying from China more straightforward through local coordination, clear communication and dependable service.</p>
-  <a class="link-arrow" href="/about">About NEXOVA GLOBAL ${icon('arrow')}</a></div>
-</div></section>
+  <div class="lp-divider"></div>
 
-<section class="section alt"><div class="container">
-  <div class="section-head"><p class="eyebrow dark">Our services</p><h2>Everything you need to buy from China</h2><p>From the first supplier search to shipment coordination, one team supports each stage.</p></div>
-  <div class="grid grid-3">${services.map(serviceCard)}</div>
-</div></section>
+  <section class="lp-tagline-sec" aria-label="Sourcing statement"><div class="container">
+    <p class="lp-tagline" data-reveal-tagline>One team on the ground in China coordinating factory checks, supplier quotes, quality inspections and container shipments so every order stays clear from sample to delivery.</p>
+  </div></section>
 
-<section class="section"><div class="container">
-  <div class="section-head"><p class="eyebrow dark">Products &amp; industries</p><h2>Featured sourcing categories</h2><p>We publish categories where we can identify capable suppliers and responsibly support product, export and destination-market requirements.</p></div>
-  <div class="grid grid-4">${products.slice(0, 8).map(productCard)}</div>
-  <p class="center"><a class="btn btn-primary" href="/products">View all ${products.length} categories</a></p>
-</div></section>
+  <div class="lp-divider"></div>
 
-<section class="section dark"><div class="container">
-  <div class="section-head light"><p class="eyebrow">How it works</p><h2>From enquiry to delivery in five clear stages</h2></div>
-  <ol class="steps steps-5">
-    ${[
-    ['Tell us what you need', 'step-1'],
-    ['Supplier search', 'step-2'],
-    ['Compare and sample', 'step-3'],
-    ['Order and quality checks', 'step-4'],
-    ['Shipment coordination', 'step-5'],
-  ].map(([s, cls], i) => h`<li class="step-card ${cls}"><span class="step-n">${i + 1}</span><h3>${s}</h3></li>`)}
-  </ol>
-  <p class="center"><a class="btn btn-outline-light" href="/how-it-works">See the full process</a></p>
-</div></section>
+  <section class="lp-section" id="services"><div class="container">
+    <div class="lp-head">
+      <h2 class="lp-h2">Built around every stage<br>of a China order</h2>
+      <p class="lp-lead">Work with one point of contact instead of juggling brokers, translators, inspectors and freight forwarders separately.</p>
+    </div>
+    <div class="lp-bento">
+      <article class="lp-bento-card lp-bento-7">
+        <div class="lp-media-wrap"><img src="/img/svc/china-product-sourcing.jpg" alt="China product sourcing and manufacturer comparison" loading="lazy" width="640" height="360"></div>
+        <h3 class="lp-h5">China product sourcing</h3>
+        <p>Find suitable manufacturers matched to your specifications, compare unit costs and minimum order quantities side by side, and review vetted options before placing deposits.</p>
+        <div class="lp-bento-foot"><span class="lp-cap lp-mono">MOQ &amp; price benchmarking</span><a class="lp-link" href="/services/china-product-sourcing">Start sourcing ${icon('arrow')}</a></div>
+      </article>
+      <article class="lp-bento-card lp-bento-5">
+        <div class="lp-media-wrap"><img src="/img/quality-inspection.jpg" alt="Quality control inspection with checklist reporting" loading="lazy" width="640" height="360"></div>
+        <h3 class="lp-h5">Quality control &amp; inspection</h3>
+        <p>Pre production, in production and pre shipment checks with photo and video reports so defects are caught before goods leave China.</p>
+        <div class="lp-bento-foot"><span class="lp-cap lp-mono">Photo &amp; video logs</span><a class="lp-link" href="/services/quality-control-inspection">Book inspection ${icon('arrow')}</a></div>
+      </article>
+      <article class="lp-bento-card lp-bento-4">
+        <div class="lp-icon-box">${icon('shield')}</div>
+        <h3 class="lp-h6">Supplier verification</h3>
+        <p>Check business licenses, production capacity, ownership identity and factory history before committing funds.</p>
+        <div class="lp-bento-foot"><span class="lp-cap lp-mono">License checks</span><a class="lp-link" href="/services/supplier-verification">Learn more ${icon('arrow')}</a></div>
+      </article>
+      <article class="lp-bento-card lp-bento-4">
+        <div class="lp-icon-box">${icon('layers')}</div>
+        <h3 class="lp-h6">OEM, ODM &amp; private label</h3>
+        <p>Custom tooling, branded packaging and specification control matched with factories equipped for export runs.</p>
+        <div class="lp-bento-foot"><span class="lp-cap lp-mono">Custom branding</span><a class="lp-link" href="/services/oem-odm-private-label">Learn more ${icon('arrow')}</a></div>
+      </article>
+      <article class="lp-bento-card lp-bento-4">
+        <div class="lp-icon-box">${icon('ship')}</div>
+        <h3 class="lp-h6">Export &amp; shipping</h3>
+        <p>FCL and LCL freight quotes, packing lists, customs paperwork and shipment tracking via qualified forwarders.</p>
+        <div class="lp-bento-foot"><span class="lp-cap lp-mono">Sea &amp; air cargo</span><a class="lp-link" href="/services/export-shipping-coordination">Learn more ${icon('arrow')}</a></div>
+      </article>
+      <article class="lp-bento-card lp-bento-6">
+        <div class="lp-media-wrap"><img src="/img/warehouse-cargo.jpg" alt="Warehouse consolidation and export pallet staging" loading="lazy" width="640" height="360"></div>
+        <h3 class="lp-h5">Warehouse consolidation</h3>
+        <p>Combine orders from multiple Chinese factories into one verified shipment to reduce handling fees and simplify customs clearance.</p>
+        <div class="lp-bento-foot"><span class="lp-cap lp-mono">Multi-factory loads</span><a class="lp-link" href="/services/warehouse-consolidation">Learn more ${icon('arrow')}</a></div>
+      </article>
+      <article class="lp-bento-card lp-bento-6">
+        <div class="lp-media-wrap"><img src="/img/business-meeting.jpg" alt="China business representation and supplier negotiation" loading="lazy" width="640" height="360"></div>
+        <h3 class="lp-h5">Local representation</h3>
+        <p>Clear English and Chinese communication for contract follow up, sample approvals and ongoing production oversight.</p>
+        <div class="lp-bento-foot"><span class="lp-cap lp-mono">Bilingual coordination</span><a class="lp-link" href="/services">All ${services.length} services ${icon('arrow')}</a></div>
+      </article>
+    </div>
+  </div></section>
 
-<section class="section"><div class="container">
-  <div class="section-head"><p class="eyebrow dark">Why NEXOVA GLOBAL</p><h2>What you can expect when working with us</h2></div>
-  <div class="grid grid-4">
-    <div class="card service-card"><div class="svc-media"><img src="/img/svc/factory-visits-business-tours.jpg" alt="Local team on the ground in China" loading="lazy" width="640" height="360"><div class="card-icon">${icon('pin')}</div></div><div class="svc-body"><h3>Local presence</h3><p>A team on the ground in China for supplier meetings, checks and follow-up.</p></div></div>
-    <div class="card service-card"><div class="svc-media"><img src="/img/svc/china-business-representation.jpg" alt="English and Chinese bilingual business communication" loading="lazy" width="640" height="360"><div class="card-icon">${icon('chat')}</div></div><div class="svc-body"><h3>Language support</h3><p>Clear English-Chinese communication with factories and partners.</p></div></div>
-    <div class="card service-card"><div class="svc-media"><img src="/img/svc/warehouse-consolidation.jpg" alt="Coordinating suppliers, inspectors and cargo" loading="lazy" width="640" height="360"><div class="card-icon">${icon('users')}</div></div><div class="svc-body"><h3>Supplier coordination</h3><p>One point of contact across suppliers, inspectors and logistics providers.</p></div></div>
-    <div class="card service-card"><div class="svc-media"><img src="/img/svc/procurement-management.jpg" alt="Transparent written agreements and communication" loading="lazy" width="640" height="360"><div class="card-icon">${icon('eye')}</div></div><div class="svc-body"><h3>Transparent communication</h3><p>Roles, fees and responsibilities confirmed in writing before work starts.</p></div></div>
-  </div>
-</div></section>
+  <div class="lp-divider"></div>
 
-<section class="section alt"><div class="container split">
-  <div class="split-art"><img src="/img/factory-visit.jpg" alt="Business visitors in safety gear touring a modern factory production line in China" loading="lazy" width="1024" height="768"></div>
-  <div><p class="eyebrow dark">Factory visits &amp; business tours</p><h2>See your suppliers in person, with expert support</h2>
-  <p>We build customised factory visit schedules, arrange manufacturer and supplier meetings, provide English-Chinese interpretation and assist at trade fairs and wholesale markets such as Canton Fair, Yiwu and Shenzhen.</p>
-  <ul class="ticks"><li>Customized itineraries and local transport planning</li><li>Interpretation in supplier meetings</li><li>Trade fair and wholesale market assistance</li></ul>
-  <a class="btn btn-primary" href="/factory-visits">Explore factory visits</a></div>
-</div></section>
+  <section class="lp-section" id="process"><div class="container">
+    <div class="lp-head">
+      <h2 class="lp-h2">Five clear stages from<br>brief to delivery</h2>
+      <p class="lp-lead">Roles, fees and responsibilities are confirmed in writing before supplier outreach begins.</p>
+    </div>
+    <div class="lp-zigzag">
+      <div class="lp-zig">
+        <div class="lp-zig-media"><img src="/img/market-yiwu.jpg" alt="Yiwu wholesale market supplier evaluation" loading="lazy" width="800" height="600"></div>
+        <div class="lp-zig-copy">
+          <h3 class="lp-h4">Structured supplier quoting<br>with side by side comparison</h3>
+          <p>Share your product specs, target quantity, packaging needs and destination city. Our team collects factory quotations, checks lead times and flags risk points before you decide.</p>
+          <ul class="lp-checks">
+            <li>${icon('check')}<span>Upload drawings, PDF specs or reference photos up to 5 MB</span></li>
+            <li>${icon('check')}<span>Compare unit pricing, MOQ and shipping terms clearly</span></li>
+            <li>${icon('check')}<span>Track every request live with your reference number</span></li>
+          </ul>
+          <div><a class="lp-btn lp-btn-secondary lp-btn-sm" href="/how-it-works">See the full process</a></div>
+        </div>
+      </div>
+      <div class="lp-zig rev" id="visits">
+        <div class="lp-zig-media"><img src="/img/factory-visit.jpg" alt="Guided factory visit and production line tour in China" loading="lazy" width="800" height="600"></div>
+        <div class="lp-zig-copy">
+          <h3 class="lp-h4">Guided factory visits<br>and complete travel support</h3>
+          <p>Flying to China to meet factories or attend trade fairs? We schedule verified visits, accompany you on site for bilingual negotiation and handle practical travel arrangements.</p>
+          <ul class="lp-checks">
+            <li>${icon('check')}<span>Airport pickup and local ground transport between hubs</span></li>
+            <li>${icon('check')}<span>Hotel and residence booking near factories or markets</span></li>
+            <li>${icon('check')}<span>Halal food arrangements for visiting buyer teams</span></li>
+          </ul>
+          <div><a class="lp-btn lp-btn-secondary lp-btn-sm" href="/factory-visits">Explore factory visits</a></div>
+        </div>
+      </div>
+    </div>
+  </div></section>
 
-<section class="section"><div class="container">
-  <div class="section-head"><p class="eyebrow dark">Markets we serve</p><h2>Supporting buyers across North America, Europe and Oceania</h2></div>
-  <div class="grid grid-4">${markets.regions.map((r) => h`<div class="card service-card"><div class="svc-media"><img src="/img/mkt/${r.img}" alt="${r.name}" loading="lazy" width="640" height="360"><div class="card-icon alt">${icon('globe')}</div></div><div class="svc-body"><h3>${r.name}</h3><p>${r.countries.slice(0, 5).join(', ')}${r.countries.length > 5 ? ' and more' : ''}</p></div></div>`)}</div>
-  <p class="note center">${markets.disclaimer}</p>
-</div></section>
+  <div class="lp-divider"></div>
+
+  <section class="lp-section" id="categories"><div class="container">
+    <div class="lp-head">
+      <h2 class="lp-h2">Product categories sourced<br>across China</h2>
+      <p class="lp-lead">Select any category below to preview sourcing scope. We support all ${products.length} categories including custom and unlisted products.</p>
+    </div>
+    <div class="lp-cat-tabs" role="tablist" aria-label="Product categories" data-lp-cats>
+      ${products.map((p, idx) => h`<button type="button" class="lp-cat-tab${idx === 0 ? ' active' : ''}" role="tab" aria-selected="${idx === 0 ? 'true' : 'false'}" data-idx="${idx + 1}" data-slug="${p.slug}" data-title="${p.title}" data-desc="${p.desc}" data-note="${p.compliance}">${p.title}</button>`)}
+    </div>
+    <div class="lp-cat-showcase">
+      <img id="lp-cat-img" src="/img/cat/${firstCat.slug}.jpg" alt="${firstCat.title}" loading="lazy" width="800" height="500">
+      <div class="lp-cat-panel">
+        <div>
+          <h3 class="lp-h4" id="lp-cat-title">${firstCat.title}</h3>
+          <p class="lp-cat-desc" id="lp-cat-desc">${firstCat.desc}</p>
+          <p class="lp-cat-note" id="lp-cat-note">${firstCat.compliance}</p>
+        </div>
+        <div class="lp-cat-foot">
+          <span class="lp-cap lp-mono" id="lp-cat-count">Category 1 of ${products.length}</span>
+          <a id="lp-cat-cta" class="lp-btn lp-btn-primary lp-btn-sm" href="/request-a-quote?category=${encodeURIComponent(firstCat.title)}">Request quote</a>
+        </div>
+      </div>
+    </div>
+  </div></section>
+
+  <div class="lp-divider"></div>
+
+  <section class="lp-section" id="markets"><div class="container">
+    <div class="lp-head">
+      <h2 class="lp-h2">Supporting buyers across<br>four primary regions</h2>
+      <p class="lp-lead">Destination requirements differ by product and country and are confirmed in writing for each order.</p>
+    </div>
+    <div class="lp-markets">
+      ${markets.regions.map((r) => h`<article class="lp-market-card">
+        <img src="/img/mkt/${r.img}" alt="${r.name}" loading="lazy" width="360" height="256">
+        <div class="lp-market-info">
+          <h3>${r.name}</h3>
+          <p>${r.countries.slice(0, 5).join(', ')}${r.countries.length > 5 ? ' and more' : ''}</p>
+        </div>
+      </article>`)}
+    </div>
+  </div></section>
+</div>
 
 <section class="section quote-section quote-backdrop ${ctx.quick && ctx.quick.values && SLUG_BY_CATEGORY[ctx.quick.values.product] ? 'qbg-' + SLUG_BY_CATEGORY[ctx.quick.values.product] : 'qbg-default'}" id="quote" data-quote-backdrop><div class="container quote-grid">
   <div>

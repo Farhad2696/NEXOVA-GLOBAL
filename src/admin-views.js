@@ -4,7 +4,14 @@ const charts = require('./views/charts');
 const { ROLE_LABELS } = require('./admin-auth');
 
 const STATUSES = ['new', 'in-progress', 'quoted', 'won', 'closed', 'spam'];
-const STATUS_LABELS = { new: 'New', 'in-progress': 'In Progress', quoted: 'Quoted', won: 'Won', closed: 'Closed', spam: 'Spam' };
+const STATUS_LABELS = {
+  new: '1. Received (New)',
+  'in-progress': '2. Sourcing & Reviewing',
+  quoted: '3. Quoted (Quotation Ready)',
+  won: '4. Confirmed / Active Order',
+  closed: '5. Completed / Closed',
+  spam: 'Spam',
+};
 const QUOTE_STATUS_LABELS = {
   draft: 'Draft', pending_review: 'Awaiting Review', manager_reviewed: 'Manager Reviewed',
   approved: 'Approved', rejected: 'Rejected', revision_needed: 'Needs Revision',

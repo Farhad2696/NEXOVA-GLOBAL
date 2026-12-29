@@ -54,6 +54,59 @@
     });
   }
 
+  // ---- Landing page: word-by-word scroll reveal tagline ----
+  var tagEl = document.querySelector('[data-reveal-tagline]');
+  if (tagEl) {
+    var words = tagEl.textContent.trim().split(/\s+/);
+    tagEl.textContent = '';
+    var spans = words.map(function (w) {
+      var s = document.createElement('span');
+      s.className = 'reveal-word';
+      s.textContent = w;
+      tagEl.appendChild(s);
+      return s;
+    });
+    function updateReveal() {
+      var rect = tagEl.getBoundingClientRect();
+      var vh = window.innerHeight || 800;
+      var start = vh * 0.88;
+      var end = vh * 0.25;
+      var progress = Math.max(0, Math.min(1, (start - rect.top) / (start - end)));
+      var litCount = Math.round(progress * spans.length);
+      for (var i = 0; i < spans.length; i++) spans[i].classList.toggle('lit', i < litCount);
+    }
+    window.addEventListener('scroll', updateReveal, { passive: true });
+    window.addEventListener('resize', updateReveal);
+    updateReveal();
+  }
+
+  // ---- Landing page: interactive 23-category switcher ----
+  var catWrap = document.querySelector('[data-lp-cats]');
+  if (catWrap) {
+    var catImg = document.getElementById('lp-cat-img');
+    var catTitle = document.getElementById('lp-cat-title');
+    var catDesc = document.getElementById('lp-cat-desc');
+    var catNote = document.getElementById('lp-cat-note');
+    var catCount = document.getElementById('lp-cat-count');
+    var catCta = document.getElementById('lp-cat-cta');
+    var buttons = catWrap.querySelectorAll('.lp-cat-tab');
+    catWrap.addEventListener('click', function (e) {
+      var btn = e.target.closest('.lp-cat-tab');
+      if (!btn) return;
+      buttons.forEach(function (b) { b.classList.remove('active'); b.setAttribute('aria-selected', 'false'); });
+      btn.classList.add('active');
+      btn.setAttribute('aria-selected', 'true');
+      var slug = btn.getAttribute('data-slug');
+      var title = btn.getAttribute('data-title');
+      if (catImg) { catImg.src = '/img/cat/' + slug + '.jpg'; catImg.alt = title; }
+      if (catTitle) catTitle.textContent = title;
+      if (catDesc) catDesc.textContent = btn.getAttribute('data-desc') || '';
+      if (catNote) catNote.textContent = btn.getAttribute('data-note') || '';
+      if (catCount) catCount.textContent = 'Category ' + btn.getAttribute('data-idx') + ' of ' + buttons.length;
+      if (catCta) catCta.href = '/request-a-quote?category=' + encodeURIComponent(title);
+    });
+  }
+
   // ---- Live category background swap on quote / enquiry forms ----
   document.querySelectorAll('[data-quote-backdrop]').forEach(function (sec) {
     var sel = sec.querySelector('select[name="product"]');
