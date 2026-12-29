@@ -137,6 +137,11 @@ router.post('/logout', requireAuth, requireCsrf, wrap(async (req, res) => {
   res.redirect(303, '/admin/login');
 }));
 
+router.get('/api/notifications', requireAuth, (req, res) => {
+  const n = req.session.notifs || {};
+  res.json({ inquiriesBadge: n.inquiriesBadge || 0, quotationsBadge: n.quotationsBadge || 0 });
+});
+
 // ---------- ROLE-AWARE DASHBOARD (/admin) ----------
 router.get('/', requireAuth, wrap(async (req, res) => {
   if (req.query.status || req.query.type || req.query.q || req.query.page) {
@@ -265,6 +270,8 @@ router.post('/inquiries/new', requireAuth, requireRoles('owner', 'manager'), req
     product: String(req.body.product || '').trim().slice(0, 160) || null,
     quantity: String(req.body.quantity || '').trim().slice(0, 60) || null,
     details: String(req.body.details || '').trim().slice(0, 4000) || null,
+    manager_inq_unread: req.session.role !== 'manager',
+    owner_inq_unread: req.session.role !== 'owner',
   });
   const assigned_to = /^\d+$/.test(String(req.body.assigned_to || '')) ? parseInt(req.body.assigned_to, 10) : null;
   const priority = PRIORITIES.includes(req.body.priority) ? req.body.priority : 'normal';
@@ -452,6 +459,8 @@ router.post('/inquiries/:id/notes', requireAuth, requireCsrf, wrap(async (req, r
   const note = String(req.body.note || '').trim().slice(0, 3000);
   if (note) {
     await db.addInquiryNote({ inquiry_id: id, author_name: req.session.full_name || req.session.username, author_role: req.session.role, note });
+    if (req.session.role === 'employee') await db.updateInquiry(id, { manager_inq_unread: true });
+    else if (r.assigned_to) await db.updateInquiry(id, { employee_task_unread: true });
     await db.logActivity(req.session.username, 'commented', 'inquiry', id, note.slice(0, 120));
   }
   res.cookie('ng_flash', `Progress note posted on Project ${r.ref}.`, { ...sec.cookieBase(), sameSite: 'strict', maxAge: 60 * 1000, path: '/admin' });
@@ -605,8 +614,10 @@ router.get('/quotations', requireAuth, wrap(async (req, res) => {
     </div>
   </div>
   <div class="tablewrap"><table><thead><tr><th>Project</th><th>Supplier</th><th>Submitted By</th><th>Supplier Total</th>${req.session.role !== 'employee' ? raw('<th>Customer Price</th>') : ''}<th>Status &amp; Instructions</th><th>Date</th></tr></thead><tbody>
-  ${rows.length ? rows.map((q) => h`<tr>
-    <td><a href="/admin/inquiries/${q.inquiry_id}"><strong>Project #${q.inquiry_id}</strong></a></td>
+  ${rows.length ? rows.map((q) => {
+    const qUnread = req.session.notifs && req.session.notifs.unreadQuoteIds && req.session.notifs.unreadQuoteIds.has(Number(q.id));
+    return h`<tr class="${qUnread ? 'row-has-notif' : ''}">
+    <td><a href="/admin/inquiries/${q.inquiry_id}"><strong>Project #${q.inquiry_id}</strong></a>${qUnread ? h` <span class="row-notif" title="New update">NEW</span>` : ''}</td>
     <td><strong>${q.supplier_name}</strong>${q.moq ? h`<br><small>MOQ: ${q.moq}</small>` : ''}</td>
     <td>${q.created_by_name}</td>
     <td>${q.currency} ${q.supplier_total || q.unit_price || '—'}</td>
@@ -617,7 +628,8 @@ router.get('/quotations', requireAuth, wrap(async (req, res) => {
       ${q.notes ? h`<div class="review-msg msg-${q.status}">${q.notes}</div>` : ''}
     </td>
     <td><small>${q.created_at}</small></td>
-  </tr>`) : h`<tr><td colspan="${req.session.role !== 'employee' ? 7 : 6}">No quotations found.</td></tr>`}
+  </tr>`;
+  }) : h`<tr><td colspan="${req.session.role !== 'employee' ? 7 : 6}">No quotations found.</td></tr>`}
   </tbody></table></div>
 </div>`;
   res.send(page('Quotations', body, req.session, 'quotations'));

@@ -107,9 +107,31 @@ app.get('/thank-you', (req, res) => {
   sendHtml(res, pages.thankYou(ref));
 });
 
+const trackLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, limit: 40, standardHeaders: true, legacyHeaders: false,
+  handler: (req, res) => sendHtml(res, pages.trackRequest({ error: 'Too many status checks. Please wait a few minutes and try again.' }), { status: 429 }),
+});
+
+app.get('/track-request', trackLimiter, async (req, res, next) => {
+  try {
+    const rawRef = typeof req.query.ref === 'string' ? req.query.ref.trim().toUpperCase() : '';
+    if (!rawRef) return sendHtml(res, pages.trackRequest({}));
+    if (!/^NG-\d{6}-[A-Z0-9]{5}$/.test(rawRef)) {
+      return sendHtml(res, pages.trackRequest({ ref: rawRef, error: 'Please enter a valid reference number in the format NG-YYMMDD-XXXXX.' }), { status: 400 });
+    }
+    const result = await db.getInquiryPublicStatus(rawRef);
+    if (!result) {
+      return sendHtml(res, pages.trackRequest({ ref: rawRef, error: 'No matching request was found for that reference number. Please double-check the number and try again.' }), { status: 404 });
+    }
+    sendHtml(res, pages.trackRequest({ ref: rawRef, result }));
+  } catch (err) {
+    next(err);
+  }
+});
+
 // ---------- robots / sitemap ----------
 app.get('/robots.txt', (req, res) => {
-  res.type('text/plain').send(`User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /thank-you\n\nSitemap: ${config.siteUrl}/sitemap.xml\n`);
+  res.type('text/plain').send(`User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /thank-you\nDisallow: /track-request\n\nSitemap: ${config.siteUrl}/sitemap.xml\n`);
 });
 app.get('/sitemap.xml', (req, res) => {
   const urls = ['/', '/about', '/services', '/products', '/factory-visits', '/how-it-works', '/markets', '/insights', '/faqs', '/contact', '/request-a-quote',

@@ -38,6 +38,7 @@ function header(path) {
   <div class="topbar"><div class="container topbar-in">
     <span>${icon('clock')} ${b.hours}</span>
     <span class="topbar-links">
+      <a href="/track-request">${icon('search')} Track Request</a>
       ${b.email ? h`<a href="mailto:${b.email}">${icon('mail')} ${b.email}</a>` : ''}
       ${b.phone ? h`<a href="tel:${b.phone.replace(/[^\d+]/g, '')}">${icon('phone')} ${b.phone}</a>` : ''}
     </span>
@@ -79,7 +80,7 @@ function footer() {
       <ul class="flist">
         <li><a href="/about">About Us</a></li><li><a href="/products">Products &amp; Industries</a></li><li><a href="/factory-visits">Factory Visits</a></li>
         <li><a href="/how-it-works">How It Works</a></li><li><a href="/markets">Markets We Serve</a></li><li><a href="/insights">Insights</a></li>
-        <li><a href="/faqs">FAQs</a></li><li><a href="/contact">Contact Us</a></li><li><a href="/request-a-quote">Request a Quote</a></li>
+        <li><a href="/faqs">FAQs</a></li><li><a href="/contact">Contact Us</a></li><li><a href="/request-a-quote">Request a Quote</a></li><li><a href="/track-request">Track Request Status</a></li>
       </ul>
     </div>
     <div>
@@ -149,7 +150,7 @@ ${page.noindex ? raw('<meta name="robots" content="noindex, nofollow">') : raw('
 ${config.googleVerification ? h`<meta name="google-site-verification" content="${config.googleVerification}">` : ''}
 ${config.gaId ? h`<meta name="ga-id" content="${config.gaId}">` : ''}
 <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/css/style.css?v=4">
+<link rel="stylesheet" href="/css/style.css?v=5">
 <link rel="stylesheet" href="/css/categories.css?v=6">
 ${schemas.map((s) => raw(`<script type="application/ld+json">${JSON.stringify(s).replace(/</g, '\\u003c')}</script>`))}
 </head>

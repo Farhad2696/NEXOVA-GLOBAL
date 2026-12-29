@@ -209,7 +209,7 @@ if (useSupabase) {
 
     async insertInquiry(record) {
       const client = await ensureClient();
-      const payload = { ...record };
+      const payload = { manager_inq_unread: true, owner_inq_unread: true, ...record };
       if (typeof payload.extra === 'string') {
         try { payload.extra = JSON.parse(payload.extra); } catch { /* leave as is */ }
       }
@@ -266,13 +266,29 @@ if (useSupabase) {
       return normRow(data);
     },
 
-    async updateInquiry(id, { status, notes, priority, assigned_to, follow_up_date, employee_task_unread }) {
+    async getInquiryPublicStatus(ref) {
       const client = await ensureClient();
-      const patch = { status, notes };
+      const { data, error } = await client
+        .from('inquiries')
+        .select('ref, type, created_at, product, status, follow_up_date')
+        .eq('ref', String(ref || '').trim().toUpperCase())
+        .neq('status', 'spam')
+        .maybeSingle();
+      if (error) throw new Error('DB getInquiryPublicStatus failed: ' + error.message);
+      return normRow(data);
+    },
+
+    async updateInquiry(id, { status, notes, priority, assigned_to, follow_up_date, employee_task_unread, manager_inq_unread, owner_inq_unread }) {
+      const client = await ensureClient();
+      const patch = {};
+      if (status !== undefined) patch.status = status;
+      if (notes !== undefined) patch.notes = notes;
       if (priority !== undefined) patch.priority = priority;
       if (assigned_to !== undefined) patch.assigned_to = assigned_to;
       if (follow_up_date !== undefined) patch.follow_up_date = follow_up_date;
       if (employee_task_unread !== undefined) patch.employee_task_unread = employee_task_unread;
+      if (manager_inq_unread !== undefined) patch.manager_inq_unread = manager_inq_unread;
+      if (owner_inq_unread !== undefined) patch.owner_inq_unread = owner_inq_unread;
       const { error } = await client.from('inquiries').update(patch).eq('id', id);
       if (error) throw new Error('DB updateInquiry failed: ' + error.message);
     },
@@ -568,6 +584,9 @@ if (useSupabase) {
       return { rows, total, counts };
     },
     async getInquiry(id) { return sqlite.prepare('SELECT * FROM inquiries WHERE id = ?').get(id) || null; },
+    async getInquiryPublicStatus(ref) {
+      return sqlite.prepare("SELECT ref, type, created_at, product, status, follow_up_date FROM inquiries WHERE ref = ? AND status != 'spam'").get(String(ref || '').trim().toUpperCase()) || null;
+    },
     async updateInquiry(id, { status, notes, priority = 'normal', assigned_to = null, follow_up_date = null }) {
       sqlite.prepare('UPDATE inquiries SET status = ?, notes = ?, priority = ?, assigned_to = ?, follow_up_date = ? WHERE id = ?').run(status, notes, priority, assigned_to, follow_up_date, id);
     },

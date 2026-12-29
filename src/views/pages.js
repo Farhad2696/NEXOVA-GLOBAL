@@ -372,9 +372,65 @@ function thankYou(ref) {
   ${ref ? h`<p class="lead-dark">Your reference number is <strong class="ref">${ref}</strong>. Please quote it in any follow-up.</p>` : ''}
   <p>Our team will review your enquiry and respond ${b.responseTime}. A confirmation will be sent to your email if email delivery is enabled.</p>
   <p class="note">We will never ask you to pay to an unverified bank account. Confirm any payment details through our official channels.</p>
-  <div class="btn-row center-row"><a class="btn btn-primary" href="/">Back to home</a><a class="btn btn-ghost-dark" href="/insights">Read our guides</a></div>
+  <div class="btn-row center-row">${ref ? h`<a class="btn btn-accent" href="/track-request?ref=${encodeURIComponent(ref)}">Track Request Status</a>` : ''}<a class="btn btn-primary" href="/">Back to home</a><a class="btn btn-ghost-dark" href="/insights">Read our guides</a></div>
 </div></section>`;
   return layout({ title: 'Thank You', path: '/thank-you', body, noindex: true, desc: 'Thank you for your enquiry.' });
+}
+
+const PUBLIC_STATUS_META = {
+  new: { label: 'Request Received', step: 1, desc: 'We have received your request and it is queued for initial review by our sourcing team.' },
+  'in-progress': { label: 'Sourcing & Reviewing', step: 2, desc: 'Our team is actively verifying requirements, contacting manufacturers and collecting quotations.' },
+  quoted: { label: 'Quotation Ready', step: 3, desc: 'Your quotation or proposal has been prepared. Please check your email or contact our team to confirm next steps.' },
+  won: { label: 'Confirmed / Active Order', step: 4, desc: 'Your project is confirmed and moving forward through production, inspection and shipping coordination.' },
+  closed: { label: 'Completed / Closed', step: 5, desc: 'This request has been completed and closed. Reach out anytime if you would like to start a new order.' },
+};
+
+const TYPE_LABELS = { quote: 'Full Quote Request (RFQ)', quick: 'Quick Enquiry', contact: 'General Contact', visit: 'Factory Visit Request' };
+const TRACK_STEPS = ['Received', 'Sourcing', 'Quoted', 'Confirmed', 'Completed'];
+
+function trackRequest({ ref = '', result = null, error = '' } = {}) {
+  const meta = result ? (PUBLIC_STATUS_META[result.status] || PUBLIC_STATUS_META.new) : null;
+  const body = h`${pageHero('Track Your Request', 'Enter your reference number (for example NG-261215-JKMEK) to check the live status of your enquiry.')}
+<section class="section"><div class="container narrow">
+  <div class="form-card track-card">
+    <form method="get" action="/track-request" class="track-form" novalidate>
+      <label for="track-ref">Request / Reference Number</label>
+      <div class="track-input-row">
+        <input id="track-ref" name="ref" type="text" value="${ref}" placeholder="e.g. NG-261215-JKMEK" maxlength="24" autocomplete="off" spellcheck="false" required>
+        <button class="btn btn-accent" type="submit">Check Status</button>
+      </div>
+      <p class="hint">Your reference number was shown on the confirmation page after submitting your request.</p>
+    </form>
+    ${error ? h`<p class="track-alert" role="alert">${error}</p>` : ''}
+    ${result && meta ? h`
+    <div class="track-result" role="status" aria-live="polite">
+      <div class="track-head">
+        <div>
+          <span class="track-eyebrow">Reference Number</span>
+          <strong class="track-ref">${result.ref}</strong>
+        </div>
+        <span class="track-badge track-s-${result.status}">${meta.label}</span>
+      </div>
+      <ol class="track-steps" aria-label="Request progress">
+        ${TRACK_STEPS.map((label, idx) => {
+          const num = idx + 1;
+          const cls = num < meta.step ? 'done' : num === meta.step ? 'current' : '';
+          return h`<li class="${cls}"><span class="track-dot">${num < meta.step ? icon('check') : String(num)}</span><span class="track-step-lbl">${label}</span></li>`;
+        })}
+      </ol>
+      <p class="track-desc">${meta.desc}</p>
+      <dl class="track-meta">
+        <div><dt>Request Type</dt><dd>${TYPE_LABELS[result.type] || 'Enquiry'}</dd></div>
+        <div><dt>Submitted (UTC)</dt><dd>${result.created_at || '—'}</dd></div>
+        ${result.product ? h`<div><dt>Product / Topic</dt><dd>${result.product}</dd></div>` : ''}
+        ${result.follow_up_date && result.status !== 'closed' ? h`<div><dt>Next Update Target</dt><dd>${result.follow_up_date}</dd></div>` : ''}
+      </dl>
+      <p class="track-privacy">For your privacy, personal contact details, internal notes and supplier pricing are never displayed on this public page.</p>
+    </div>` : ''}
+  </div>
+  <p class="center track-foot-link">Need help with an existing request? <a href="/contact">Contact our team</a> and include your reference number.</p>
+</div></section>`;
+  return layout({ title: 'Track Request Status', path: '/track-request', body, noindex: true, desc: 'Check the current status of your NEXOVA GLOBAL sourcing request using your reference number.' });
 }
 
 function notFound() {
@@ -387,5 +443,5 @@ function serverError() {
   return layout({ title: 'Error', path: '/error', body, noindex: true });
 }
 
-module.exports = { home, about, servicesIndex, servicePage, productsIndex, productPage, factoryVisits, howItWorks, marketsPage, insights, article, faqPage, contact, quote, thankYou, notFound, serverError };
+module.exports = { home, about, servicesIndex, servicePage, productsIndex, productPage, factoryVisits, howItWorks, marketsPage, insights, article, faqPage, contact, quote, thankYou, trackRequest, notFound, serverError };
 

@@ -45,7 +45,7 @@ function navForRole(role) {
 function page(title, content, session, activeNav = '') {
   if (!session) {
     return h`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex, nofollow"><title>${title} | NEXOVA GLOBAL</title><link rel="icon" href="/img/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/css/admin.css?v=9"><script src="/js/admin.js?v=4" defer></script></head>
+<meta name="robots" content="noindex, nofollow"><title>${title} | NEXOVA GLOBAL</title><link rel="icon" href="/img/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/css/admin.css?v=9"><script src="/js/admin.js?v=5" defer></script></head>
 <body class="auth-body"><header class="adm-topbar"><strong>NEXOVA GLOBAL | Internal Portal</strong></header>
 <main class="adm-shell">${content}</main></body></html>`.s;
   }
@@ -53,9 +53,11 @@ function page(title, content, session, activeNav = '') {
   const navItems = navForRole(session.role);
   const roleLabel = ROLE_LABELS[session.role] || session.role;
   const inqBadge = session.notifs && session.notifs.inquiriesBadge ? session.notifs.inquiriesBadge : 0;
+  const quoteBadge = session.notifs && session.notifs.quotationsBadge ? session.notifs.quotationsBadge : 0;
+  const badgeFor = (id) => (id === 'inquiries' ? inqBadge : id === 'quotations' ? quoteBadge : 0);
 
   return h`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex, nofollow"><title>${title} | NEXOVA Portal</title><link rel="icon" href="/img/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/css/admin.css?v=9"><script src="/js/admin.js?v=4" defer></script></head>
+<meta name="robots" content="noindex, nofollow"><title>${title} | NEXOVA Portal</title><link rel="icon" href="/img/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/css/admin.css?v=9"><script src="/js/admin.js?v=5" defer></script></head>
 <body class="crm-body">
 <div class="crm-layout">
   <aside class="crm-sidebar" id="crm-sidebar">
@@ -68,7 +70,10 @@ function page(title, content, session, activeNav = '') {
       <span class="badge role-${session.role}">${roleLabel}</span>
     </div>
     <nav class="crm-nav" aria-label="Portal navigation">
-      ${navItems.map((n) => h`<a href="${n.href}" class="${activeNav === n.id ? 'active' : ''}">${icon(n.ic)}<span class="nav-lbl">${n.label}</span>${n.id === 'inquiries' && inqBadge > 0 ? h`<span class="nav-notif" aria-label="${inqBadge} new notifications">${inqBadge}</span>` : ''}</a>`)}
+      ${navItems.map((n) => {
+        const b = badgeFor(n.id);
+        return h`<a href="${n.href}" data-nav-id="${n.id}" class="${activeNav === n.id ? 'active' : ''}">${icon(n.ic)}<span class="nav-lbl">${n.label}</span>${b > 0 ? h`<span class="nav-notif" aria-label="${b} new notifications">${b}</span>` : ''}</a>`;
+      })}
     </nav>
     <div class="crm-side-foot">
       ${session.role === 'owner' ? h`<a href="/admin/export.csv">${icon('file')}<span>Export Enquiries CSV</span></a>` : ''}

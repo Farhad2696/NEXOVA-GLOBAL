@@ -41,4 +41,43 @@
       if (btn) btn.setAttribute('aria-expanded', 'false');
     }
   });
+
+  function setNavBadge(navId, count) {
+    var link = document.querySelector('[data-nav-id="' + navId + '"]');
+    if (!link) return;
+    var badge = link.querySelector('.nav-notif');
+    if (count > 0) {
+      if (!badge) {
+        badge = document.createElement('span');
+        badge.className = 'nav-notif';
+        link.appendChild(badge);
+      }
+      badge.textContent = String(count);
+      badge.setAttribute('aria-label', count + ' new notifications');
+    } else if (badge) {
+      badge.remove();
+    }
+  }
+
+  function syncSidebarBadges() {
+    if (!document.getElementById('crm-sidebar') || document.hidden) return;
+    fetch('/admin/api/notifications', {
+      credentials: 'same-origin',
+      cache: 'no-store',
+      headers: { Accept: 'application/json' },
+    })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (data) {
+        if (!data) return;
+        setNavBadge('inquiries', Number(data.inquiriesBadge) || 0);
+        setNavBadge('quotations', Number(data.quotationsBadge) || 0);
+      })
+      .catch(function () {});
+  }
+
+  if (document.getElementById('crm-sidebar')) {
+    window.addEventListener('focus', syncSidebarBadges);
+    document.addEventListener('visibilitychange', syncSidebarBadges);
+    setInterval(syncSidebarBadges, 12000);
+  }
 })();

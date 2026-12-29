@@ -148,30 +148,45 @@ module.exports = function attachErpMethods(repo, { ensureClient, bucket, normRow
 
     // ---------- Sidebar Red-Dot Notifications ----------
     async getSidebarNotifications(user) {
+      const empty = { inquiriesBadge: 0, quotationsBadge: 0, unreadInquiryIds: new Set(), unreadQuoteIds: new Set() };
       try {
         const client = await ensureClient();
+        let qRows = [];
+        let tRows = [];
         if (user.role === 'manager') {
-          const { data } = await client.from('quotations').select('id, inquiry_id').eq('manager_unread', true);
-          const list = data || [];
-          return { inquiriesBadge: list.length, unreadInquiryIds: new Set(list.map((r) => Number(r.inquiry_id))) };
+          const [qRes, tRes] = await Promise.all([
+            client.from('quotations').select('id, inquiry_id').eq('status', 'pending_review'),
+            client.from('inquiries').select('id').eq('manager_inq_unread', true),
+          ]);
+          qRows = qRes.data || [];
+          tRows = tRes.data || [];
+        } else if (user.role === 'owner') {
+          const [qRes, tRes] = await Promise.all([
+            client.from('quotations').select('id, inquiry_id').in('status', ['pending_review', 'manager_reviewed']),
+            client.from('inquiries').select('id').eq('owner_inq_unread', true),
+          ]);
+          qRows = qRes.data || [];
+          tRows = tRes.data || [];
+        } else {
+          const empId = user.employee_id || -1;
+          const [qRes, tRes] = await Promise.all([
+            client.from('quotations').select('id, inquiry_id').eq('created_by', empId).eq('employee_unread', true),
+            client.from('inquiries').select('id').eq('assigned_to', empId).eq('employee_task_unread', true),
+          ]);
+          qRows = qRes.data || [];
+          tRows = tRes.data || [];
         }
-        if (user.role === 'owner') {
-          const { data } = await client.from('quotations').select('id, inquiry_id').eq('owner_unread', true);
-          const list = data || [];
-          return { inquiriesBadge: list.length, unreadInquiryIds: new Set(list.map((r) => Number(r.inquiry_id))) };
-        }
-        // Team Member (employee): unread quotation review feedback + newly assigned unread tasks
-        const empId = user.employee_id || -1;
-        const [{ data: qRows }, { data: tRows }] = await Promise.all([
-          client.from('quotations').select('id, inquiry_id').eq('created_by', empId).eq('employee_unread', true),
-          client.from('inquiries').select('id').eq('assigned_to', empId).eq('employee_task_unread', true),
-        ]);
-        const ql = qRows || [];
-        const tl = tRows || [];
-        const ids = new Set([...ql.map((r) => Number(r.inquiry_id)), ...tl.map((r) => Number(r.id))]);
-        return { inquiriesBadge: ql.length + tl.length, unreadInquiryIds: ids };
+        const qInqIds = new Set(qRows.map((r) => Number(r.inquiry_id)));
+        const tInqIds = new Set(tRows.map((r) => Number(r.id)));
+        const extraInq = tRows.filter((r) => !qInqIds.has(Number(r.id))).length;
+        return {
+          inquiriesBadge: qRows.length + extraInq,
+          quotationsBadge: qRows.length,
+          unreadInquiryIds: new Set([...qInqIds, ...tInqIds]),
+          unreadQuoteIds: new Set(qRows.map((r) => Number(r.id))),
+        };
       } catch {
-        return { inquiriesBadge: 0, unreadInquiryIds: new Set() };
+        return empty;
       }
     },
 
@@ -179,9 +194,15 @@ module.exports = function attachErpMethods(repo, { ensureClient, bucket, normRow
       try {
         const client = await ensureClient();
         if (user.role === 'manager') {
-          await client.from('quotations').update({ manager_unread: false }).eq('inquiry_id', inquiryId).eq('manager_unread', true);
+          await Promise.all([
+            client.from('quotations').update({ manager_unread: false }).eq('inquiry_id', inquiryId).eq('manager_unread', true),
+            client.from('inquiries').update({ manager_inq_unread: false }).eq('id', inquiryId).eq('manager_inq_unread', true),
+          ]);
         } else if (user.role === 'owner') {
-          await client.from('quotations').update({ owner_unread: false }).eq('inquiry_id', inquiryId).eq('owner_unread', true);
+          await Promise.all([
+            client.from('quotations').update({ owner_unread: false }).eq('inquiry_id', inquiryId).eq('owner_unread', true),
+            client.from('inquiries').update({ owner_inq_unread: false }).eq('id', inquiryId).eq('owner_inq_unread', true),
+          ]);
         } else if (user.role === 'employee' && user.employee_id) {
           await Promise.all([
             client.from('quotations').update({ employee_unread: false }).eq('inquiry_id', inquiryId).eq('created_by', user.employee_id).eq('employee_unread', true),

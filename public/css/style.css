@@ -271,3 +271,38 @@ html,body{overflow-x:clip}
 .step-4::before{background-image:url('/img/svc/quality-control-inspection.jpg')}
 .step-5::before{background-image:url('/img/svc/export-shipping-coordination.jpg')}
 
+
+/* Track Request Status Page */
+.track-card{max-width:720px;margin:0 auto;padding:2rem}
+.track-form label{display:block;font-weight:600;margin-bottom:.5rem;color:#0B1F3A}
+.track-input-row{display:flex;gap:.75rem;align-items:stretch}
+.track-input-row input{flex:1;min-width:0;padding:.75rem 1rem;border:1px solid #cbd5e1;border-radius:8px;font-size:1rem;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;text-transform:uppercase;letter-spacing:.04em}
+.track-input-row input:focus{outline:2px solid #14B8C4;border-color:#14B8C4}
+.track-alert{margin:1.25rem 0 0;padding:.9rem 1rem;border-radius:8px;background:#fef2f2;border:1px solid #fecaca;color:#991b1b;font-weight:500}
+.track-result{margin-top:1.75rem;padding-top:1.5rem;border-top:1px solid #e2e8f0}
+.track-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;margin-bottom:1.5rem}
+.track-eyebrow{display:block;font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;color:#64748b;font-weight:600}
+.track-ref{font-size:1.35rem;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;color:#0B1F3A}
+.track-badge{display:inline-block;padding:.35rem .8rem;border-radius:999px;font-size:.82rem;font-weight:700;letter-spacing:.02em;background:#e2e8f0;color:#1e293b}
+.track-s-new{background:#dbeafe;color:#1e40af}
+.track-s-in-progress{background:#fef3c7;color:#92400e}
+.track-s-quoted{background:#ccfbf1;color:#115e59}
+.track-s-won{background:#dcfce7;color:#166534}
+.track-s-closed{background:#e2e8f0;color:#334155}
+.track-steps{list-style:none;padding:0;margin:0 0 1.5rem;display:grid;grid-template-columns:repeat(5,1fr);gap:.5rem;text-align:center}
+.track-steps li{display:flex;flex-direction:column;align-items:center;gap:.45rem;position:relative;color:#94a3b8;font-size:.82rem;font-weight:500}
+.track-steps li::before{content:"";position:absolute;top:16px;left:-50%;right:50%;height:2px;background:#e2e8f0;z-index:0}
+.track-steps li:first-child::before{display:none}
+.track-steps li.done::before,.track-steps li.current::before{background:#14B8C4}
+.track-dot{position:relative;z-index:1;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#f1f5f9;border:2px solid #cbd5e1;color:#64748b;font-weight:700;font-size:.85rem}
+.track-dot .icon{width:16px;height:16px}
+.track-steps li.done .track-dot{background:#14B8C4;border-color:#14B8C4;color:#fff}
+.track-steps li.current .track-dot{background:#0B1F3A;border-color:#0B1F3A;color:#fff}
+.track-steps li.done,.track-steps li.current{color:#0B1F3A;font-weight:600}
+.track-desc{margin:0 0 1.25rem;color:#334155;font-size:.98rem;line-height:1.55}
+.track-meta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin:0 0 1rem;padding:1rem;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px}
+.track-meta dt{font-size:.75rem;text-transform:uppercase;letter-spacing:.05em;color:#64748b;font-weight:600;margin-bottom:.2rem}
+.track-meta dd{margin:0;color:#0B1F3A;font-weight:600;font-size:.95rem}
+.track-privacy{margin:0;font-size:.82rem;color:#64748b}
+.track-foot-link{margin-top:1.25rem;font-size:.92rem;color:#475569}
+@media (max-width:640px){.track-card{padding:1.25rem}.track-input-row{flex-direction:column}.track-steps{grid-template-columns:repeat(5,1fr);gap:.25rem}.track-step-lbl{font-size:.72rem}.track-meta{grid-template-columns:1fr}}
