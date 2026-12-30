@@ -449,3 +449,40 @@ h1, h2, h3, h4, .brand-text, .btn {
 [data-theme="dark"] .market-card h3 {
   color: #F2F6FA !important;
 }
+
+/* Prominent light/bright link colors & hover on dark-mode cards & sidebars */
+[data-theme="dark"] .side-card a,
+[data-theme="dark"] .side-list a,
+[data-theme="dark"] .card a,
+[data-theme="dark"] .panel a,
+[data-theme="dark"] .prose a,
+[data-theme="dark"] .article-list a,
+[data-theme="dark"] .related a {
+  color: #5CE1EE;
+  transition: color 160ms var(--t-ease-out);
+}
+[data-theme="dark"] .side-card a:hover,
+[data-theme="dark"] .side-card a:focus-visible,
+[data-theme="dark"] .side-list a:hover,
+[data-theme="dark"] .card a:hover,
+[data-theme="dark"] .panel a:hover,
+[data-theme="dark"] .prose a:hover,
+[data-theme="dark"] .article-list a:hover,
+[data-theme="dark"] .related a:hover {
+  color: #FFFFFF !important;
+  text-decoration: underline;
+}
+[data-theme="dark"] .side-card a.btn-accent,
+[data-theme="dark"] .side-card a.btn-primary,
+[data-theme="dark"] .card a.btn-accent,
+[data-theme="dark"] .card a.btn-primary {
+  color: #041920 !important;
+  text-decoration: none !important;
+}
+[data-theme="dark"] .side-card a.btn-accent:hover,
+[data-theme="dark"] .side-card a.btn-primary:hover,
+[data-theme="dark"] .card a.btn-accent:hover,
+[data-theme="dark"] .card a.btn-primary:hover {
+  color: #041920 !important;
+  text-decoration: none !important;
+}
