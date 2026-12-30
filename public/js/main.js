@@ -100,6 +100,23 @@
     updateReveal();
   }
 
+  // ---- Landing page: interactive 5-milestone switcher ----
+  var msWrap = document.querySelector('[data-lp-milestones]');
+  if (msWrap) {
+    var msTitle = document.getElementById('lp-ms-title');
+    var msDesc = document.getElementById('lp-ms-desc');
+    var msBtns = msWrap.querySelectorAll('.lp-ms-tab');
+    msWrap.addEventListener('click', function (e) {
+      var btn = e.target.closest('.lp-ms-tab');
+      if (!btn) return;
+      msBtns.forEach(function (b) { b.classList.remove('active'); b.setAttribute('aria-selected', 'false'); });
+      btn.classList.add('active');
+      btn.setAttribute('aria-selected', 'true');
+      if (msTitle) msTitle.textContent = btn.getAttribute('data-ms-title') || '';
+      if (msDesc) msDesc.textContent = btn.getAttribute('data-ms-desc') || '';
+    });
+  }
+
   // ---- Landing page: interactive 23-category switcher ----
   var catWrap = document.querySelector('[data-lp-cats]');
   if (catWrap) {

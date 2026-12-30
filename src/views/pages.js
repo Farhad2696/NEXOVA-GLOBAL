@@ -79,162 +79,146 @@ function heroArt() {
 // ---------------------------------------------------------------- HOME
 function home(ctx) {
   const firstCat = products[0];
+  const milestones = [
+    ['Step 1', 'Received', 'Request received', 'Your enquiry and any uploaded drawings or specifications are queued for scope review by our team.'],
+    ['Step 2', 'Sourcing', 'Sourcing and factory review', 'Our China team verifies requirements, contacts matched manufacturers and evaluates capability and lead times.'],
+    ['Step 3', 'Quoted', 'Quotation ready', 'Comparable supplier quotations, MOQs and shipping options are prepared and shared for your approval.'],
+    ['Step 4', 'Confirmed', 'Order confirmed and in production', 'Your order is active with production follow-up and agreed pre-shipment quality inspections.'],
+    ['Step 5', 'Completed', 'Completed and dispatched', 'Export paperwork, loading coordination and shipment updates are closed out through delivery.'],
+  ];
   const body = h`
 <div class="lp-page">
-  <section class="lp-hero"><div class="container">
-    <div class="lp-hero-grid">
-      <div class="lp-hero-stack">
-        <h1 class="lp-h1">Source from China<br>with ground level clarity</h1>
-        <p class="lp-hero-sub">We help buyers across North America, the UK, Europe and Oceania verify factories, compare supplier quotes, inspect goods and ship containers with full written documentation before work starts.</p>
-        <div class="lp-cta-row">
-          <a class="lp-btn lp-btn-primary" href="/request-a-quote">Request a quote ${icon('arrow')}</a>
-          <a class="lp-btn lp-btn-secondary" href="/factory-visits#book">Plan a factory visit</a>
-          <a class="lp-btn lp-btn-secondary" href="/track-request">Track request</a>
-        </div>
+  <section class="lp-hero"><div class="container lp-hero-grid">
+    <div>
+      <h1 class="lp-h1 lp-hero-stagger lp-d1">Source from China with one accountable team on the ground</h1>
+      <p class="lp-hero-sub lp-hero-stagger lp-d2">We help international buyers verify factories, compare supplier quotes, inspect goods before shipping and coordinate export cargo with clear written terms.</p>
+      <div class="lp-cta-row lp-hero-stagger lp-d3">
+        <a class="lp-btn lp-btn-primary" href="/request-a-quote">Request a quote</a>
+        <a class="lp-btn lp-btn-hero-ghost" href="/factory-visits#book">Plan a factory visit</a>
+        <a class="lp-btn lp-btn-hero-ghost" href="/track-request">Track request</a>
       </div>
-      <div class="hero-visual">${heroArt()}</div>
     </div>
-    <div class="lp-hero-stats">
-      <div class="lp-stat-card"><span class="lp-stat-val lp-mono">${services.length}</span><span class="lp-stat-lbl">Sourcing services</span><span class="lp-stat-sub">From supplier search to export shipping</span></div>
-      <div class="lp-stat-card"><span class="lp-stat-val lp-mono">${products.length}</span><span class="lp-stat-lbl">Product categories</span><span class="lp-stat-sub">Including custom and unlisted goods</span></div>
-      <div class="lp-stat-card"><span class="lp-stat-val lp-mono">4</span><span class="lp-stat-lbl">Target buyer regions</span><span class="lp-stat-sub">North America, UK, Europe and Oceania</span></div>
-      <div class="lp-stat-card"><span class="lp-stat-val lp-mono">1 day</span><span class="lp-stat-lbl">Response commitment</span><span class="lp-stat-sub">Written replies Mon to Sat UTC+8</span></div>
-    </div>
+    <div class="lp-hero-visual">${heroArt()}</div>
   </div></section>
 
-  <div class="lp-divider"></div>
-
-  <section class="lp-tagline-sec" aria-label="Sourcing statement"><div class="container">
-    <p class="lp-tagline" data-reveal-tagline>One team on the ground in China coordinating factory checks, supplier quotes, quality inspections and container shipments so every order stays clear from sample to delivery.</p>
-  </div></section>
-
-  <div class="lp-divider"></div>
-
-  <section class="lp-section" id="services"><div class="container">
-    <div class="lp-head">
-      <h2 class="lp-h2">Built around every stage<br>of a China order</h2>
-      <p class="lp-lead">Work with one point of contact instead of juggling brokers, translators, inspectors and freight forwarders separately.</p>
-    </div>
-    <div class="lp-bento">
-      <article class="lp-bento-card lp-bento-7">
-        <div class="lp-media-wrap"><img src="/img/svc/china-product-sourcing.jpg" alt="China product sourcing and manufacturer comparison" loading="lazy" width="640" height="360"></div>
-        <h3 class="lp-h5">China product sourcing</h3>
-        <p>Find suitable manufacturers matched to your specifications, compare unit costs and minimum order quantities side by side, and review vetted options before placing deposits.</p>
-        <div class="lp-bento-foot"><span class="lp-cap lp-mono">MOQ &amp; price benchmarking</span><a class="lp-link" href="/services/china-product-sourcing">Start sourcing ${icon('arrow')}</a></div>
-      </article>
-      <article class="lp-bento-card lp-bento-5">
-        <div class="lp-media-wrap"><img src="/img/quality-inspection.jpg" alt="Quality control inspection with checklist reporting" loading="lazy" width="640" height="360"></div>
-        <h3 class="lp-h5">Quality control &amp; inspection</h3>
-        <p>Pre production, in production and pre shipment checks with photo and video reports so defects are caught before goods leave China.</p>
-        <div class="lp-bento-foot"><span class="lp-cap lp-mono">Photo &amp; video logs</span><a class="lp-link" href="/services/quality-control-inspection">Book inspection ${icon('arrow')}</a></div>
-      </article>
-      <article class="lp-bento-card lp-bento-4">
-        <div class="lp-icon-box">${icon('shield')}</div>
-        <h3 class="lp-h6">Supplier verification</h3>
-        <p>Check business licenses, production capacity, ownership identity and factory history before committing funds.</p>
-        <div class="lp-bento-foot"><span class="lp-cap lp-mono">License checks</span><a class="lp-link" href="/services/supplier-verification">Learn more ${icon('arrow')}</a></div>
-      </article>
-      <article class="lp-bento-card lp-bento-4">
-        <div class="lp-icon-box">${icon('layers')}</div>
-        <h3 class="lp-h6">OEM, ODM &amp; private label</h3>
-        <p>Custom tooling, branded packaging and specification control matched with factories equipped for export runs.</p>
-        <div class="lp-bento-foot"><span class="lp-cap lp-mono">Custom branding</span><a class="lp-link" href="/services/oem-odm-private-label">Learn more ${icon('arrow')}</a></div>
-      </article>
-      <article class="lp-bento-card lp-bento-4">
-        <div class="lp-icon-box">${icon('ship')}</div>
-        <h3 class="lp-h6">Export &amp; shipping</h3>
-        <p>FCL and LCL freight quotes, packing lists, customs paperwork and shipment tracking via qualified forwarders.</p>
-        <div class="lp-bento-foot"><span class="lp-cap lp-mono">Sea &amp; air cargo</span><a class="lp-link" href="/services/export-shipping-coordination">Learn more ${icon('arrow')}</a></div>
-      </article>
-      <article class="lp-bento-card lp-bento-6">
-        <div class="lp-media-wrap"><img src="/img/warehouse-cargo.jpg" alt="Warehouse consolidation and export pallet staging" loading="lazy" width="640" height="360"></div>
-        <h3 class="lp-h5">Warehouse consolidation</h3>
-        <p>Combine orders from multiple Chinese factories into one verified shipment to reduce handling fees and simplify customs clearance.</p>
-        <div class="lp-bento-foot"><span class="lp-cap lp-mono">Multi-factory loads</span><a class="lp-link" href="/services/warehouse-consolidation">Learn more ${icon('arrow')}</a></div>
-      </article>
-      <article class="lp-bento-card lp-bento-6">
-        <div class="lp-media-wrap"><img src="/img/business-meeting.jpg" alt="China business representation and supplier negotiation" loading="lazy" width="640" height="360"></div>
-        <h3 class="lp-h5">Local representation</h3>
-        <p>Clear English and Chinese communication for contract follow up, sample approvals and ongoing production oversight.</p>
-        <div class="lp-bento-foot"><span class="lp-cap lp-mono">Bilingual coordination</span><a class="lp-link" href="/services">All ${services.length} services ${icon('arrow')}</a></div>
-      </article>
-    </div>
-  </div></section>
-
-  <div class="lp-divider"></div>
-
-  <section class="lp-section" id="process"><div class="container">
-    <div class="lp-head">
-      <h2 class="lp-h2">Five clear stages from<br>brief to delivery</h2>
-      <p class="lp-lead">Roles, fees and responsibilities are confirmed in writing before supplier outreach begins.</p>
-    </div>
-    <div class="lp-zigzag">
-      <div class="lp-zig">
-        <div class="lp-zig-media"><img src="/img/market-yiwu.jpg" alt="Yiwu wholesale market supplier evaluation" loading="lazy" width="800" height="600"></div>
-        <div class="lp-zig-copy">
-          <h3 class="lp-h4">Structured supplier quoting<br>with side by side comparison</h3>
-          <p>Share your product specs, target quantity, packaging needs and destination city. Our team collects factory quotations, checks lead times and flags risk points before you decide.</p>
-          <ul class="lp-checks">
-            <li>${icon('check')}<span>Upload drawings, PDF specs or reference photos up to 5 MB</span></li>
-            <li>${icon('check')}<span>Compare unit pricing, MOQ and shipping terms clearly</span></li>
-            <li>${icon('check')}<span>Track every request live with your reference number</span></li>
-          </ul>
-          <div><a class="lp-btn lp-btn-secondary lp-btn-sm" href="/how-it-works">See the full process</a></div>
-        </div>
-      </div>
-      <div class="lp-zig rev" id="visits">
-        <div class="lp-zig-media"><img src="/img/factory-visit.jpg" alt="Guided factory visit and production line tour in China" loading="lazy" width="800" height="600"></div>
-        <div class="lp-zig-copy">
-          <h3 class="lp-h4">Guided factory visits<br>and complete travel support</h3>
-          <p>Flying to China to meet factories or attend trade fairs? We schedule verified visits, accompany you on site for bilingual negotiation and handle practical travel arrangements.</p>
-          <ul class="lp-checks">
-            <li>${icon('check')}<span>Airport pickup and local ground transport between hubs</span></li>
-            <li>${icon('check')}<span>Hotel and residence booking near factories or markets</span></li>
-            <li>${icon('check')}<span>Halal food arrangements for visiting buyer teams</span></li>
-          </ul>
-          <div><a class="lp-btn lp-btn-secondary lp-btn-sm" href="/factory-visits">Explore factory visits</a></div>
-        </div>
+  <section class="lp-band"><div class="container lp-intro-grid">
+    <h2 class="lp-h2">Local execution in China, written clarity before work begins</h2>
+    <div>
+      <p>Instead of managing separate brokers, translators, inspectors and freight forwarders, importers and private-label brands work through one coordinated desk. Roles, fees and scope are agreed in writing before supplier outreach starts.</p>
+      <div class="lp-facts">
+        <div><strong>${services.length} services</strong><span>Search to export dispatch</span></div>
+        <div><strong>${products.length} categories</strong><span>Plus unlisted custom items</span></div>
+        <div><strong>1 business day</strong><span>Reply target, Mon to Sat UTC+8</span></div>
       </div>
     </div>
   </div></section>
 
-  <div class="lp-divider"></div>
-
-  <section class="lp-section" id="categories"><div class="container">
+  <section class="lp-band lp-band-alt" id="services"><div class="container">
     <div class="lp-head">
-      <h2 class="lp-h2">Product categories sourced<br>across China</h2>
-      <p class="lp-lead">Select any category below to preview sourcing scope. We support all ${products.length} categories including custom and unlisted products.</p>
+      <h2 class="lp-h2">Core sourcing and export capabilities</h2>
+      <p class="lp-lead">Every stage is handled by staff on the ground who speak both English and Chinese.</p>
     </div>
-    <div class="lp-cat-tabs" role="tablist" aria-label="Product categories" data-lp-cats>
-      ${products.map((p, idx) => h`<button type="button" class="lp-cat-tab${idx === 0 ? ' active' : ''}" role="tab" aria-selected="${idx === 0 ? 'true' : 'false'}" data-idx="${idx + 1}" data-slug="${p.slug}" data-title="${p.title}" data-desc="${p.desc}" data-note="${p.compliance}">${p.title}</button>`)}
+    <div class="lp-svc-grid">
+      <article class="lp-svc-card lp-wide">
+        <img src="/img/svc/china-product-sourcing.jpg" alt="Product sourcing and manufacturer matching" width="640" height="360" loading="lazy">
+        <div class="lp-svc-body">
+          <h3>Product sourcing and side-by-side quoting</h3>
+          <p>We locate capable factories matched to your specifications, collect comparable unit pricing, minimum order quantities and lead times, and flag risks before you pay a deposit.</p>
+        </div>
+      </article>
+      <article class="lp-svc-card lp-narrow">
+        <img src="/img/quality-inspection.jpg" alt="Pre-shipment quality control inspection" width="640" height="360" loading="lazy">
+        <div class="lp-svc-body">
+          <h3>Quality control and inspection</h3>
+          <p>Pre-production, in-line and pre-shipment inspections documented with photo and video reports before balance release.</p>
+        </div>
+      </article>
+      <article class="lp-svc-card lp-half">
+        <img src="/img/warehouse-cargo.jpg" alt="Warehouse consolidation and export loading" width="640" height="360" loading="lazy">
+        <div class="lp-svc-body">
+          <h3>Warehouse consolidation</h3>
+          <p>Combine cargo from several Chinese suppliers into a single verified container load to lower handling fees and simplify customs paperwork.</p>
+        </div>
+      </article>
+      <article class="lp-svc-card lp-half">
+        <img src="/img/business-meeting.jpg" alt="Bilingual business representation and factory meetings" width="640" height="360" loading="lazy">
+        <div class="lp-svc-body">
+          <h3>Supplier verification and representation</h3>
+          <p>Verify business licences, ownership and actual production capability before ordering, with ongoing English and Chinese follow-up.</p>
+        </div>
+      </article>
     </div>
-    <div class="lp-cat-showcase">
-      <img id="lp-cat-img" src="/img/cat/${firstCat.slug}.jpg" alt="${firstCat.title}" loading="lazy" width="800" height="500">
-      <div class="lp-cat-panel">
+  </div></section>
+
+  <section class="lp-band" id="milestones"><div class="container">
+    <div class="lp-head">
+      <h2 class="lp-h2">How every request moves from brief to delivery</h2>
+      <p class="lp-lead">Select a milestone to see what happens at that stage. Live requests can be checked online with your reference number.</p>
+    </div>
+    <div class="lp-track-box">
+      <div class="lp-ms-tabs" role="tablist" aria-label="Order milestones" data-lp-milestones>
+        ${milestones.map((m, i) => h`<button type="button" class="lp-ms-tab${i === 0 ? ' active' : ''}" role="tab" aria-selected="${i === 0 ? 'true' : 'false'}" data-ms-title="${m[2]}" data-ms-desc="${m[3]}"><span class="lp-ms-step">${m[0]}</span><strong>${m[1]}</strong></button>`)}
+      </div>
+      <div class="lp-ms-panel" role="tabpanel" aria-live="polite">
         <div>
-          <h3 class="lp-h4" id="lp-cat-title">${firstCat.title}</h3>
-          <p class="lp-cat-desc" id="lp-cat-desc">${firstCat.desc}</p>
-          <p class="lp-cat-note" id="lp-cat-note">${firstCat.compliance}</p>
+          <h3 id="lp-ms-title">${milestones[0][2]}</h3>
+          <p id="lp-ms-desc">${milestones[0][3]}</p>
         </div>
-        <div class="lp-cat-foot">
-          <span class="lp-cap lp-mono" id="lp-cat-count">Category 1 of ${products.length}</span>
-          <a id="lp-cat-cta" class="lp-btn lp-btn-primary lp-btn-sm" href="/request-a-quote?category=${encodeURIComponent(firstCat.title)}">Request quote</a>
+        <a class="lp-btn lp-btn-secondary" href="/track-request">Check a request number</a>
+      </div>
+    </div>
+  </div></section>
+
+  <section class="lp-band lp-band-alt" id="categories"><div class="container">
+    <div class="lp-head">
+      <h2 class="lp-h2">Browse all ${products.length} sourcing categories</h2>
+      <p class="lp-lead">Choose any category to preview photography, scope and destination compliance reminders.</p>
+    </div>
+    <div class="lp-cat-layout">
+      <div class="lp-cat-list" role="tablist" aria-label="Product categories" data-lp-cats>
+        ${products.map((p, idx) => h`<button type="button" class="lp-cat-tab${idx === 0 ? ' active' : ''}" role="tab" aria-selected="${idx === 0 ? 'true' : 'false'}" data-idx="${idx + 1}" data-slug="${p.slug}" data-title="${p.title}" data-desc="${p.desc}" data-note="${p.compliance}">${p.title}</button>`)}
+      </div>
+      <div class="lp-cat-stage">
+        <img id="lp-cat-img" src="/img/cat/${firstCat.slug}.jpg" alt="${firstCat.title}" loading="lazy" width="800" height="450">
+        <div class="lp-cat-stage-body">
+          <div>
+            <h3 id="lp-cat-title">${firstCat.title}</h3>
+            <p class="lp-cat-desc" id="lp-cat-desc">${firstCat.desc}</p>
+            <p class="lp-cat-note" id="lp-cat-note">${firstCat.compliance}</p>
+          </div>
+          <div class="lp-cat-foot">
+            <span class="lp-cat-count" id="lp-cat-count">Category 1 of ${products.length}</span>
+            <a id="lp-cat-cta" class="lp-btn lp-btn-primary" href="/request-a-quote?category=${encodeURIComponent(firstCat.title)}">Request a quote</a>
+          </div>
         </div>
       </div>
     </div>
   </div></section>
 
-  <div class="lp-divider"></div>
+  <section class="lp-band" id="visits"><div class="container lp-split">
+    <img src="/img/factory-visit.jpg" alt="Guided factory visit in China" loading="lazy" width="800" height="600">
+    <div>
+      <h2 class="lp-h2">Visit Chinese factories with full ground support</h2>
+      <p>We arrange verified plant appointments, accompany you at Canton Fair or Yiwu markets, and coordinate practical travel arrangements for visiting buyer teams.</p>
+      <ul class="lp-list">
+        <li>Airport pickup and ground transport between hubs</li>
+        <li>Hotel and residence booking near factories or markets</li>
+        <li>Halal food arrangements during your stay</li>
+        <li>English and Chinese meeting interpretation</li>
+      </ul>
+      <a class="lp-btn lp-btn-primary" href="/factory-visits">Plan a factory visit</a>
+    </div>
+  </div></section>
 
-  <section class="lp-section" id="markets"><div class="container">
+  <section class="lp-band lp-band-alt" id="markets"><div class="container">
     <div class="lp-head">
-      <h2 class="lp-h2">Supporting buyers across<br>four primary regions</h2>
-      <p class="lp-lead">Destination requirements differ by product and country and are confirmed in writing for each order.</p>
+      <h2 class="lp-h2">Markets we serve</h2>
+      <p class="lp-lead">Import and compliance requirements vary by product and country and are confirmed in writing for each order.</p>
     </div>
     <div class="lp-markets">
       ${markets.regions.map((r) => h`<article class="lp-market-card">
-        <img src="/img/mkt/${r.img}" alt="${r.name}" loading="lazy" width="360" height="256">
-        <div class="lp-market-info">
+        <img src="/img/mkt/${r.img}" alt="${r.name}" loading="lazy" width="336" height="236">
+        <div>
           <h3>${r.name}</h3>
           <p>${r.countries.slice(0, 5).join(', ')}${r.countries.length > 5 ? ' and more' : ''}</p>
         </div>
@@ -242,47 +226,32 @@ function home(ctx) {
     </div>
   </div></section>
 
-  <div class="lp-divider"></div>
-
-  <section class="lp-section" id="reviews"><div class="container">
+  <section class="lp-band" id="reviews"><div class="container">
     <div class="lp-head">
-      <h2 class="lp-h2">What importers say about<br>working with our China team</h2>
+      <h2 class="lp-h2">What buyers value most about working with us</h2>
       <p class="lp-lead">Clear quotes, honest inspection reporting and steady communication from first sample to container loading.</p>
     </div>
     <div class="lp-reviews-grid">
       <article class="lp-review-card lp-review-feat">
         <div class="lp-stars" aria-label="5 out of 5 stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
-        <blockquote class="lp-quote">&ldquo;Having one bilingual team verify three Shenzhen factories and send full inspection videos before our balance payment saved us weeks of guesswork. Every carton matched our approved sample on arrival.&rdquo;</blockquote>
-        <div class="lp-reviewer">
-          <span class="lp-rev-av">DM</span>
-          <div><strong>Daniel Mercer</strong><span>Operations Director, Home &amp; Kitchen Importer &middot; United Kingdom</span></div>
-          <span class="lp-rev-tag">Verified Order</span>
-        </div>
+        <p class="lp-quote">&ldquo;Having one bilingual team verify three Shenzhen factories and share full inspection videos before our balance payment saved us weeks of uncertainty. Every carton matched our approved sample.&rdquo;</p>
+        <div class="lp-author"><strong>Daniel Mercer</strong>Operations Director, Home &amp; Kitchen Importer, United Kingdom</div>
       </article>
       <div class="lp-review-stack">
         <article class="lp-review-card">
           <div class="lp-stars" aria-label="5 out of 5 stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
-          <blockquote class="lp-quote-sm">&ldquo;They consolidated orders from two Yiwu suppliers and one Dongguan factory into a single 40ft container and handled the packing list smoothly.&rdquo;</blockquote>
-          <div class="lp-reviewer">
-            <span class="lp-rev-av">SH</span>
-            <div><strong>Sarah Hendricks</strong><span>Retail Buyer, Luggage &amp; Travel &middot; United States</span></div>
-          </div>
+          <p class="lp-quote-sm">&ldquo;They consolidated cargo from two Yiwu suppliers and one Dongguan factory into one 40ft container with clean packing documents.&rdquo;</p>
+          <div class="lp-author"><strong>Sarah Hendricks</strong>Retail Buyer, Luggage &amp; Travel, United States</div>
         </article>
         <article class="lp-review-card">
           <div class="lp-stars" aria-label="5 out of 5 stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
-          <blockquote class="lp-quote-sm">&ldquo;Our factory visit week included airport pickup, hotel near the market and halal meals arranged in advance. We finalized our OEM packaging supplier in four days.&rdquo;</blockquote>
-          <div class="lp-reviewer">
-            <span class="lp-rev-av">TA</span>
-            <div><strong>Tariq Al-Mansoor</strong><span>Managing Partner, Electronics Accessories &middot; Australia</span></div>
-          </div>
+          <p class="lp-quote-sm">&ldquo;Our factory visit week covered airport pickup, hotel near the market and halal meals arranged ahead of time. We finalized OEM packaging in four days.&rdquo;</p>
+          <div class="lp-author"><strong>Tariq Al-Mansoor</strong>Managing Partner, Electronics Accessories, Australia</div>
         </article>
         <article class="lp-review-card">
           <div class="lp-stars" aria-label="5 out of 5 stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
-          <blockquote class="lp-quote-sm">&ldquo;Transparent unit pricing and fast responses when we requested custom private-label boxes. Knowing the exact milestone status online kept our whole team aligned.&rdquo;</blockquote>
-          <div class="lp-reviewer">
-            <span class="lp-rev-av">LK</span>
-            <div><strong>Lukas Keller</strong><span>Procurement Lead, Industrial &amp; Hardware &middot; Germany</span></div>
-          </div>
+          <p class="lp-quote-sm">&ldquo;Clear unit pricing and live online milestone tracking kept our procurement team aligned from quoting through loading.&rdquo;</p>
+          <div class="lp-author"><strong>Lukas Keller</strong>Procurement Lead, Industrial &amp; Hardware, Germany</div>
         </article>
       </div>
     </div>

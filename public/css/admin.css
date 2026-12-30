@@ -333,3 +333,52 @@ tr:last-child td{border-bottom:0}
 [data-theme="dark"] .sep { border-color: #272727; }
 [data-theme="dark"] .cred-box,
 [data-theme="dark"] .review-msg { background: #1F1F1F; border-color: #3D3D3D; color: #E5E7EB; }
+
+/* ============================================================================
+   Preview 19 Maritime Steel & Harbor Teal Polish (Admin Portal)
+   Exact motion curves, tactile press feedback & reduced-motion safety
+   ============================================================================ */
+:root {
+  --adm-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --adm-ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+}
+[data-theme="dark"] .crm-body,
+[data-theme="dark"] .crm-content { background-color: #08111E; }
+[data-theme="dark"] .crm-sidebar { background-color: #060D17; border-right-color: rgba(255, 255, 255, 0.08); }
+[data-theme="dark"] .crm-header { background-color: rgba(8, 17, 30, 0.92); backdrop-filter: blur(10px); border-bottom-color: rgba(255, 255, 255, 0.10); }
+[data-theme="dark"] .panel,
+[data-theme="dark"] .kpi,
+[data-theme="dark"] .kpi-card,
+[data-theme="dark"] .stat { background-color: #101D30; border-color: rgba(255, 255, 255, 0.10); border-radius: 10px; }
+[data-theme="dark"] table th { background-color: #15253D; border-color: rgba(255, 255, 255, 0.10); }
+[data-theme="dark"] table td { border-color: rgba(255, 255, 255, 0.08); }
+[data-theme="dark"] input,
+[data-theme="dark"] select,
+[data-theme="dark"] textarea { background-color: #15253D; border-color: rgba(255, 255, 255, 0.18); border-radius: 6px; }
+[data-theme="dark"] .btn-primary,
+[data-theme="dark"] .btn-accent { background-color: #1AB4C4; color: #041920; }
+[data-theme="dark"] .crm-nav a.active { background-color: rgba(26, 180, 196, 0.18); color: #FFFFFF; }
+[data-theme="light"] .crm-body,
+[data-theme="light"] .crm-content { background-color: #F4F7FA; }
+[data-theme="light"] .crm-sidebar { background-color: #0B192C; }
+[data-theme="light"] .panel,
+[data-theme="light"] .kpi,
+[data-theme="light"] .kpi-card,
+[data-theme="light"] .stat { border-radius: 10px; border-color: #D7E0EA; }
+.crm-body .btn,
+.crm-nav a,
+.theme-toggle {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 180ms var(--adm-ease-out),
+              border-color 180ms var(--adm-ease-out),
+              color 180ms var(--adm-ease-out),
+              transform 120ms var(--adm-ease-out);
+}
+.crm-body .btn:active,
+.crm-nav a:active,
+.theme-toggle:active { transform: scale(0.97); }
+.crm-sidebar { transition: transform 280ms var(--adm-ease-drawer); }
+@media (prefers-reduced-motion: reduce) {
+  .crm-body .btn, .crm-nav a, .theme-toggle, .crm-sidebar { transition: none; }
+}
