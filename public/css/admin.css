@@ -419,3 +419,25 @@ tr:last-child td{border-bottom:0}
 [data-theme="dark"] .chart-svg .chart-grid { stroke: rgba(255, 255, 255, 0.12); }
 [data-theme="dark"] .chart-svg .chart-line { stroke: #1AB4C4; }
 [data-theme="dark"] .pill { background-color: #15253D; color: #FFFFFF; border: 1px solid rgba(255, 255, 255, 0.14); }
+
+/* Visit request requested services pills */
+.visit-services { display: flex; flex-wrap: wrap; gap: 8px; }
+.visit-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  background-color: rgba(20, 184, 196, 0.14);
+  color: #0D7D8A;
+  border: 1px solid rgba(20, 184, 196, 0.35);
+}
+.visit-pill-lg { padding: 7px 14px; font-size: 14px; }
+.visit-hint { margin: 14px 0 0; font-size: 13px; }
+[data-theme="dark"] .visit-pill {
+  background-color: rgba(26, 180, 196, 0.16);
+  color: #5CE1EE;
+  border-color: rgba(26, 180, 196, 0.40);
+}

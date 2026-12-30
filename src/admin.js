@@ -312,23 +312,69 @@ router.get('/inquiries/:id', requireAuth, wrap(async (req, res) => {
   const canApproveQuote = isOwner || (isMgr && settings.manager_can_approve_quotes === 'true');
   const f = (k, v) => (v ? h`<tr><th>${k}</th><td class="pre">${v}</td></tr>` : '');
 
+  // Parse type-specific extra JSON (e.g. visit support checkboxes)
+  let extraObj = {};
+  if (r.extra) {
+    try { extraObj = typeof r.extra === 'string' ? JSON.parse(r.extra) : (r.extra || {}); } catch { extraObj = {}; }
+  }
+  const supportServices = Array.isArray(extraObj.support) ? extraObj.support.filter(Boolean) : [];
+  const isVisit = r.type === 'visit';
+  const isContact = r.type === 'contact';
+  const typeTitle = isVisit ? 'Factory Visit Request Details' : isContact ? 'Contact Enquiry Details' : 'Quote Request (RFQ) Details';
+  const typeBadgeLabel = isVisit ? 'Factory Visit' : isContact ? 'Contact' : 'Product RFQ';
+
   const body = h`
 <p class="back-link"><a href="/admin/inquiries">&larr; Back to ${req.session.role === 'employee' ? 'My Tasks' : 'Enquiries CRM'}</a></p>
 <div class="dash-grid dash-2-1">
   <div>
     <div class="panel">
-      <div class="panel-head"><h2>${r.ref} &mdash; ${r.name}</h2><div><span class="badge p-${r.priority || 'normal'}">${r.priority || 'normal'}</span> <span class="badge s-${r.status}">${r.status}</span></div></div>
+      <div class="panel-head"><h2>${r.ref} &mdash; ${typeTitle}</h2><div><span class="badge q-approved">${typeBadgeLabel}</span> <span class="badge p-${r.priority || 'normal'}">${r.priority || 'normal'}</span> <span class="badge s-${r.status}">${r.status}</span></div></div>
       <div class="tablewrap"><table class="detail"><tbody>
-        ${f('Type', r.type)}${f('Received (UTC)', r.created_at)}${f('Customer', r.name)}${f('Company', r.company)}
+        ${f('Request Type', typeBadgeLabel)}
+        ${f('Received (UTC)', r.created_at)}
+        ${f(isVisit ? 'Visitor Name' : 'Customer Name', r.name)}
+        ${f('Company', r.company)}
         ${isOwner || isMgr ? h`<tr><th>Email</th><td><a href="mailto:${r.email}">${r.email}</a></td></tr>` : ''}
-        ${isOwner || isMgr ? f('Phone', r.phone) : ''}${f('Country', r.country)}${f('City', r.city)}
-        ${f('Product / Topic', r.product)}${f('Specifications', r.details)}${f('Quantity', r.quantity)}${f('Target Budget', r.budget)}${f('Timeline', r.timeline)}${f('Shipping', r.shipping)}${f('Comments', r.comments)}
+        ${isOwner || isMgr ? f('Phone / WhatsApp', r.phone) : ''}
+        ${f('Country', r.country)}
+        ${isVisit ? h`
+          ${f('Cities / Markets to Visit', r.city)}
+          ${f('Products / Industries of Interest', r.product)}
+          ${f('Number of Visitors', r.quantity)}
+          ${f('Preferred Travel Dates', r.timeline)}
+          ${supportServices.length ? h`<tr><th>Support Services Needed</th><td><div class="visit-services">${supportServices.map((sv) => h`<span class="visit-pill">${sv}</span>`)}</div></td></tr>` : h`<tr><th>Support Services Needed</th><td><span class="muted">No specific add-on services selected</span></td></tr>`}
+          ${f('Goals &amp; Visit Notes', r.details)}
+          ${f('Additional Comments', r.comments)}
+        ` : isContact ? h`
+          ${f('Topic', r.product)}
+          ${f('Message', r.details)}
+          ${f('Additional Comments', r.comments)}
+        ` : h`
+          ${f('Destination City', r.city)}
+          ${f('Product / Category', r.product)}
+          ${f('Product Specifications', r.details)}
+          ${f('Estimated Quantity', r.quantity)}
+          ${f('Target Budget / Unit Price', r.budget)}
+          ${f('Required Delivery Timeline', r.timeline)}
+          ${f('Preferred Shipping Method', r.shipping)}
+          ${f('Additional Comments', r.comments)}
+        `}
         ${r.file_stored ? h`<tr><th>Customer File</th><td><a href="/admin/files/${r.id}">${r.file_name}</a> (${Math.round((r.file_size || 0) / 1024)} KB)</td></tr>` : ''}
       </tbody></table></div>
     </div>
 
+    ${isVisit ? h`
     <div class="panel">
-      <div class="panel-head"><h2>Supplier Quotations (${quotes.length})</h2></div>
+      <div class="panel-head"><h2>Visit Services &amp; Ground Support Checklist</h2></div>
+      ${supportServices.length
+        ? h`<div class="visit-services">${supportServices.map((sv) => h`<span class="visit-pill visit-pill-lg">&#10003; ${sv}</span>`)}</div>`
+        : h`<p class="empty-chart">The visitor did not select extra ground support services. Confirm airport pickup, hotel, halal food, and interpretation needs via Progress Notes or email.</p>`}
+      <p class="muted visit-hint">Use <strong>Project Images &amp; Documents</strong> below to upload itineraries, hotel confirmations, or factory schedules, and <strong>Progress Notes</strong> to update the team.</p>
+    </div>` : ''}
+
+    ${(!isVisit && !isContact) || quotes.length > 0 ? h`
+    <div class="panel">
+      <div class="panel-head"><h2>${isVisit || isContact ? `Legacy Linked Quotations (${quotes.length})` : `Supplier Quotations (${quotes.length})`}</h2></div>
       ${quotes.length ? h`<div class="tablewrap"><table><thead><tr><th>Supplier</th><th>Unit / Total</th><th>MOQ</th><th>Status &amp; Instructions</th><th>Doc</th>${isOwner || isMgr ? raw('<th>Review / Approval</th>') : ''}</tr></thead><tbody>
         ${quotes.map((q) => h`<tr>
           <td><strong>${q.supplier_name}</strong>${q.supplier_contact ? h`<br><small>${q.supplier_contact}</small>` : ''}${q.product_summary ? h`<br><small>${q.product_summary}</small>` : ''}<br><small class="muted">By ${q.created_by_name}</small></td>
@@ -359,7 +405,7 @@ router.get('/inquiries/:id', requireAuth, wrap(async (req, res) => {
         </tr>`)}
       </tbody></table></div>` : h`<p class="empty-chart">No supplier quotations submitted by team members yet.</p>`}
 
-      ${req.session.role === 'employee' ? h`<form method="post" action="/admin/inquiries/${r.id}/quotations" enctype="multipart/form-data" class="sub-form">
+      ${!isVisit && !isContact && req.session.role === 'employee' ? h`<form method="post" action="/admin/inquiries/${r.id}/quotations" enctype="multipart/form-data" class="sub-form">
         <input type="hidden" name="_csrf" value="${req.session.csrf}">
         <h3>+ Add Supplier Details &amp; Upload Quotation</h3>
         <div class="form-grid-2">
@@ -374,7 +420,7 @@ router.get('/inquiries/:id', requireAuth, wrap(async (req, res) => {
         </div>
         <button class="btn btn-accent" type="submit">Submit Supplier Quotation</button>
       </form>` : ''}
-    </div>
+    </div>` : ''}
 
     <div class="panel">
       <div class="panel-head"><h2>Project Images &amp; Documents (${files.length})</h2></div>
