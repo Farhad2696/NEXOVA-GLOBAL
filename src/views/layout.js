@@ -145,7 +145,7 @@ ${config.gaId ? h`<meta name="ga-id" content="${config.gaId}">` : ''}
 <link rel="stylesheet" href="/css/style.css?v=5">
 <link rel="stylesheet" href="/css/categories.css?v=6">
 <link rel="stylesheet" href="/css/landing.css?v=3">
-<link rel="stylesheet" href="/css/theme.css?v=7">
+<link rel="stylesheet" href="/css/theme.css?v=8">
 ${schemas.map((s) => raw(`<script type="application/ld+json">${JSON.stringify(s).replace(/</g, '\\u003c')}</script>`))}
 </head>
 <body>

@@ -486,3 +486,26 @@ h1, h2, h3, h4, .brand-text, .btn {
   color: #041920 !important;
   text-decoration: none !important;
 }
+
+/* Global dark-mode text links inside main sections (fixes /faqs "Contact us." & all pages) */
+[data-theme="dark"] main a:not(.btn):not(.lp-btn):not(.stat):not(.kpi-card) {
+  color: #5CE1EE;
+  transition: color 160ms var(--t-ease-out);
+}
+[data-theme="dark"] main a:not(.btn):not(.lp-btn):not(.stat):not(.kpi-card):hover,
+[data-theme="dark"] main a:not(.btn):not(.lp-btn):not(.stat):not(.kpi-card):focus-visible {
+  color: #FFFFFF !important;
+  text-decoration: underline;
+}
+[data-theme="dark"] main a.btn-accent,
+[data-theme="dark"] main a.btn-primary,
+[data-theme="dark"] main a.lp-btn-primary {
+  color: #041920 !important;
+  text-decoration: none !important;
+}
+[data-theme="dark"] main a.btn-accent:hover,
+[data-theme="dark"] main a.btn-primary:hover,
+[data-theme="dark"] main a.lp-btn-primary:hover {
+  color: #041920 !important;
+  text-decoration: none !important;
+}
