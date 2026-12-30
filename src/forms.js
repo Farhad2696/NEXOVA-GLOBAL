@@ -68,7 +68,7 @@ const SCHEMAS = {
       { name: 'quantity', col: 'quantity', label: 'Number of visitors', type: 'text', required: true, max: 20 },
       { name: 'product', col: 'product', label: 'Products / industries of interest', type: 'text', required: true, max: 200, wide: true },
       { name: 'city', col: 'city', label: 'Cities / markets to visit', type: 'text', max: 150, hint: 'e.g. Guangzhou, Shenzhen, Yiwu, Canton Fair' },
-      { name: 'timeline', col: 'timeline', label: 'Preferred travel dates', type: 'text', required: true, max: 100 },
+      { name: 'timeline', col: 'timeline', label: 'Preferred travel date', type: 'date', required: true, max: 40, hint: 'Select your preferred arrival date from the calendar.' },
       { name: 'support', type: 'checkboxes', label: 'Support needed', options: ['English-Chinese interpretation', 'Airport pickup', 'Hotel / residence booking', 'Halal food arrangements', 'Local transport', 'Supplier meeting arrangements', 'Trade fair / market assistance', 'Itinerary planning'], wide: true },
       { name: 'details', col: 'details', label: 'Goals and anything else we should know', type: 'textarea', max: 3000, rows: 5, wide: true },
       consent,

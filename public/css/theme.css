@@ -379,3 +379,60 @@ h1, h2, h3, h4, .brand-text, .btn {
 @media (prefers-reduced-motion: reduce) {
   body, .btn, .theme-toggle { transition: none; }
 }
+
+/* Form dark-mode contrast fixes: legend, checkboxes, hints, autofill & calendar picker */
+[data-theme="dark"] {
+  color-scheme: dark;
+}
+[data-theme="dark"] .form-card,
+[data-theme="dark"] .side-card,
+[data-theme="dark"] .form,
+[data-theme="dark"] .field,
+[data-theme="dark"] .checks {
+  color: #F2F6FA;
+}
+[data-theme="dark"] .form label,
+[data-theme="dark"] .form legend,
+[data-theme="dark"] .checks legend,
+[data-theme="dark"] .check,
+[data-theme="dark"] .check span,
+[data-theme="dark"] .field label {
+  color: #F2F6FA !important;
+}
+[data-theme="dark"] .form .hint,
+[data-theme="dark"] .field .hint,
+[data-theme="dark"] .form-actions .hint {
+  color: #B4C8DC !important;
+}
+[data-theme="dark"] .form input,
+[data-theme="dark"] .form select,
+[data-theme="dark"] .form textarea {
+  background-color: #15253D !important;
+  border-color: rgba(255, 255, 255, 0.22) !important;
+  color: #F2F6FA !important;
+  color-scheme: dark;
+}
+[data-theme="dark"] .form input:-webkit-autofill,
+[data-theme="dark"] .form input:-webkit-autofill:hover,
+[data-theme="dark"] .form input:-webkit-autofill:focus,
+[data-theme="dark"] .form textarea:-webkit-autofill,
+[data-theme="dark"] .form select:-webkit-autofill {
+  -webkit-text-fill-color: #F2F6FA !important;
+  -webkit-box-shadow: 0 0 0 1000px #15253D inset !important;
+  box-shadow: 0 0 0 1000px #15253D inset !important;
+  caret-color: #F2F6FA;
+  border-color: rgba(255, 255, 255, 0.22) !important;
+}
+[data-theme="dark"] .form input[type="date"]::-webkit-calendar-picker-indicator {
+  filter: invert(0.92);
+  cursor: pointer;
+}
+[data-theme="dark"] .site-header,
+[data-theme="dark"] main,
+[data-theme="dark"] .section,
+[data-theme="dark"] .quote-section {
+  background-color: #08111E;
+}
+[data-theme="dark"] .section.alt {
+  background-color: #0D192B !important;
+}
