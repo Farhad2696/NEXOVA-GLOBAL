@@ -318,6 +318,12 @@ router.get('/inquiries/:id', requireAuth, wrap(async (req, res) => {
     try { extraObj = typeof r.extra === 'string' ? JSON.parse(r.extra) : (r.extra || {}); } catch { extraObj = {}; }
   }
   const supportServices = Array.isArray(extraObj.support) ? extraObj.support.filter(Boolean) : [];
+  const vp = extraObj.visit_plan || {};
+  const vpNum = (v) => { const n = Number(v); return Number.isFinite(n) && n > 0 ? n : 0; };
+  const vpTotal = vpNum(vp.visa_fee) + vpNum(vp.hotel_cost) + vpNum(vp.pickup_cost) + vpNum(vp.translator_cost) + vpNum(vp.food_cost) + vpNum(vp.other_cost);
+  const vpCur = vp.currency || 'USD';
+  const vpStatusLabels = { draft: 'Draft', pending_review: 'Awaiting Review', revision_needed: 'Needs Revision', approved: 'Approved' };
+  const vpStatus = vp.review_status || 'draft';
   const isVisit = r.type === 'visit';
   const isContact = r.type === 'contact';
   const typeTitle = isVisit ? 'Factory Visit Request Details' : isContact ? 'Contact Enquiry Details' : 'Quote Request (RFQ) Details';
@@ -365,11 +371,88 @@ router.get('/inquiries/:id', requireAuth, wrap(async (req, res) => {
 
     ${isVisit ? h`
     <div class="panel">
-      <div class="panel-head"><h2>Visit Services &amp; Ground Support Checklist</h2></div>
+      <div class="panel-head">
+        <h2>Visit, Visa &amp; Ground Support Plan</h2>
+        <span class="badge q-${vpStatus}">${vpStatusLabels[vpStatus] || vpStatus}</span>
+      </div>
+
       ${supportServices.length
-        ? h`<div class="visit-services">${supportServices.map((sv) => h`<span class="visit-pill visit-pill-lg">&#10003; ${sv}</span>`)}</div>`
-        : h`<p class="empty-chart">The visitor did not select extra ground support services. Confirm airport pickup, hotel, halal food, and interpretation needs via Progress Notes or email.</p>`}
-      <p class="muted visit-hint">Use <strong>Project Images &amp; Documents</strong> below to upload itineraries, hotel confirmations, or factory schedules, and <strong>Progress Notes</strong> to update the team.</p>
+        ? h`<div class="visit-services visit-mb">${supportServices.map((sv) => h`<span class="visit-pill visit-pill-lg">&#10003; ${sv}</span>`)}</div>`
+        : h`<p class="empty-chart visit-mb">No extra ground services ticked by visitor yet.</p>`}
+
+      ${vp.visa_status || vp.hotel_details || vp.pickup_details || vp.translator_details || vp.food_details || vp.itinerary_notes || vpTotal > 0 ? h`
+        <div class="tablewrap visit-mb"><table class="detail"><tbody>
+          ${f('Visa Status', vp.visa_status)}
+          ${f('Visa Type / Invitation Letter', vp.visa_notes)}
+          ${vp.visa_fee ? f('Visa Charges', `${vpCur} ${vp.visa_fee}`) : ''}
+          ${f('Hotel / Residence', vp.hotel_details)}
+          ${vp.hotel_cost ? f('Hotel / Residence Cost', `${vpCur} ${vp.hotel_cost}`) : ''}
+          ${f('Airport Pickup & Transport', vp.pickup_details)}
+          ${vp.pickup_cost ? f('Pickup / Transport Cost', `${vpCur} ${vp.pickup_cost}`) : ''}
+          ${f('Translator / Interpreter', vp.translator_details)}
+          ${vp.translator_cost ? f('Translator / Interpreter Cost', `${vpCur} ${vp.translator_cost}`) : ''}
+          ${f('Halal Food Arrangements', vp.food_details)}
+          ${vp.food_cost ? f('Food / Meals Cost', `${vpCur} ${vp.food_cost}`) : ''}
+          ${vp.other_cost ? f('Other Visit Expenses', `${vpCur} ${vp.other_cost}`) : ''}
+          ${f('Itinerary / Factory Schedule', vp.itinerary_notes)}
+          ${vpTotal > 0 ? h`<tr><th>Total Estimated Visit Cost</th><td><strong>${vpCur} ${vpTotal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</strong></td></tr>` : ''}
+          ${vp.updated_by ? f('Prepared By', `${vp.updated_by}${vp.updated_at ? ' (' + vp.updated_at + ' UTC)' : ''}`) : ''}
+        </tbody></table></div>` : ''}
+
+      ${vp.review_note ? h`<div class="review-msg msg-${vpStatus} visit-mb"><strong>${vp.reviewed_by || 'Manager / Owner'} Note:</strong> ${vp.review_note}</div>` : ''}
+
+      ${req.session.role === 'employee' ? h`
+      <form method="post" action="/admin/inquiries/${r.id}/visit-plan" class="sub-form">
+        <input type="hidden" name="_csrf" value="${req.session.csrf}">
+        <h3>+ Update Visit &amp; Visa Details (Send for Manager Review)</h3>
+        <div class="form-grid-2">
+          <label>Visa Status
+            <select name="visa_status">
+              ${['Documents Pending', 'Applying / In Process', 'Invitation Letter Sent', 'Visa Approved', 'Visa Not Required', 'Visa Rejected'].map((opt) => h`<option value="${opt}"${vp.visa_status === opt ? raw(' selected') : ''}>${opt}</option>`)}
+            </select>
+          </label>
+          <label>Currency
+            <select name="currency">
+              ${['USD', 'CNY', 'EUR', 'GBP', 'PKR'].map((c) => h`<option value="${c}"${vpCur === c ? raw(' selected') : ''}>${c}</option>`)}
+            </select>
+          </label>
+          <label>Visa Charges<input type="number" step="0.01" min="0" name="visa_fee" value="${vp.visa_fee || ''}" placeholder="e.g. 150"></label>
+          <label>Visa / Invitation Letter Notes<input name="visa_notes" maxlength="300" value="${vp.visa_notes || ''}" placeholder="e.g. Business M-Visa, invitation issued"></label>
+
+          <label>Hotel / Residence Booking Details<input name="hotel_details" maxlength="300" value="${vp.hotel_details || ''}" placeholder="Hotel name, nights, check-in date"></label>
+          <label>Hotel / Residence Cost<input type="number" step="0.01" min="0" name="hotel_cost" value="${vp.hotel_cost || ''}" placeholder="0.00"></label>
+
+          <label>Airport Pickup &amp; Local Transport<input name="pickup_details" maxlength="300" value="${vp.pickup_details || ''}" placeholder="Airport, driver, car/van type"></label>
+          <label>Pickup &amp; Transport Cost<input type="number" step="0.01" min="0" name="pickup_cost" value="${vp.pickup_cost || ''}" placeholder="0.00"></label>
+
+          <label>Translator / Interpreter Details<input name="translator_details" maxlength="300" value="${vp.translator_details || ''}" placeholder="English-Chinese translator name & days"></label>
+          <label>Translator / Interpreter Cost<input type="number" step="0.01" min="0" name="translator_cost" value="${vp.translator_cost || ''}" placeholder="0.00"></label>
+
+          <label>Halal Food Arrangements<input name="food_details" maxlength="300" value="${vp.food_details || ''}" placeholder="Restaurants / daily meal plan"></label>
+          <label>Food / Meals Cost<input type="number" step="0.01" min="0" name="food_cost" value="${vp.food_cost || ''}" placeholder="0.00"></label>
+
+          <label>Other Misc. Visit Charges<input type="number" step="0.01" min="0" name="other_cost" value="${vp.other_cost || ''}" placeholder="0.00"></label>
+          <label class="wide">Factory / Trade Fair Itinerary Notes<textarea name="itinerary_notes" rows="3" maxlength="2000" placeholder="Day 1: Arrival & hotel. Day 2: Factory tour...">${vp.itinerary_notes || ''}</textarea></label>
+        </div>
+        <button class="btn btn-accent" type="submit">Save &amp; Send Visit Plan for Review</button>
+      </form>` : ''}
+
+      ${isOwner || isMgr ? h`
+      <form method="post" action="/admin/inquiries/${r.id}/visit-plan/review" class="sub-form">
+        <input type="hidden" name="_csrf" value="${req.session.csrf}">
+        <h3>Review Visit &amp; Visa Plan</h3>
+        <div class="form-grid-2">
+          <label>Review Decision
+            <select name="review_status">
+              <option value="approved"${vpStatus === 'approved' ? raw(' selected') : ''}>Approve Visit Plan</option>
+              <option value="revision_needed"${vpStatus === 'revision_needed' ? raw(' selected') : ''}>Needs Revision</option>
+              <option value="pending_review"${vpStatus === 'pending_review' ? raw(' selected') : ''}>Keep Pending Review</option>
+            </select>
+          </label>
+          <label class="wide">Instruction / Feedback to Team Member<textarea name="review_note" rows="2" maxlength="2000" placeholder="e.g. Confirm hotel rate or send visit quote to visitor...">${vp.review_note || ''}</textarea></label>
+        </div>
+        <button class="btn btn-primary" type="submit">Save Visit Plan Review</button>
+      </form>` : ''}
     </div>` : ''}
 
     ${(!isVisit && !isContact) || quotes.length > 0 ? h`
@@ -503,6 +586,86 @@ router.post('/inquiries/:id/delete', requireAuth, requireRoles('owner'), require
   await db.deleteInquiry(id);
   await db.logActivity(req.session.username, 'deleted', 'inquiry', id, r ? `Deleted ${r.ref}` : 'Deleted enquiry');
   res.redirect(303, '/admin/inquiries');
+}));
+
+// Visit & Visa fulfillment plan submission (Team Member -> Manager/Owner review)
+router.post('/inquiries/:id/visit-plan', requireAuth, requireRoles('employee'), requireCsrf, wrap(async (req, res) => {
+  const id = parseInt(req.params.id, 10) || 0;
+  const r = await db.getInquiry(id);
+  if (!r || !auth.canAccessInquiry(req.session, r) || r.type !== 'visit') return res.sendStatus(403);
+
+  let extraObj = {};
+  if (r.extra) {
+    try { extraObj = typeof r.extra === 'string' ? JSON.parse(r.extra) : (r.extra || {}); } catch { extraObj = {}; }
+  }
+  const cleanStr = (v, max = 300) => String(v || '').trim().slice(0, max);
+  const cleanFee = (v) => (v === '' || v == null || Number.isNaN(Number(v)) ? '' : String(Math.max(0, Number(v))));
+  const prev = extraObj.visit_plan || {};
+  extraObj.visit_plan = {
+    visa_status: cleanStr(req.body.visa_status, 80) || 'Documents Pending',
+    currency: ['USD', 'CNY', 'EUR', 'GBP', 'PKR'].includes(req.body.currency) ? req.body.currency : 'USD',
+    visa_fee: cleanFee(req.body.visa_fee),
+    visa_notes: cleanStr(req.body.visa_notes, 300),
+    hotel_details: cleanStr(req.body.hotel_details, 300),
+    hotel_cost: cleanFee(req.body.hotel_cost),
+    pickup_details: cleanStr(req.body.pickup_details, 300),
+    pickup_cost: cleanFee(req.body.pickup_cost),
+    translator_details: cleanStr(req.body.translator_details, 300),
+    translator_cost: cleanFee(req.body.translator_cost),
+    food_details: cleanStr(req.body.food_details, 300),
+    food_cost: cleanFee(req.body.food_cost),
+    other_cost: cleanFee(req.body.other_cost),
+    itinerary_notes: cleanStr(req.body.itinerary_notes, 2000),
+    review_status: 'pending_review',
+    review_note: prev.review_note || '',
+    reviewed_by: prev.reviewed_by || '',
+    updated_by: req.session.full_name || req.session.username,
+    updated_at: new Date().toISOString().replace('T', ' ').slice(0, 19),
+  };
+
+  await db.updateInquiry(id, {
+    extra: extraObj,
+    manager_inq_unread: true,
+    owner_inq_unread: true,
+    employee_task_unread: false,
+  });
+  await db.logActivity(req.session.username, 'submitted visit plan', 'inquiry', id, `Visa: ${extraObj.visit_plan.visa_status}`);
+  res.cookie('ng_flash', `Visit & Visa plan for Project ${r.ref} submitted for manager review.`, { ...sec.cookieBase(), sameSite: 'strict', maxAge: 60 * 1000, path: '/admin' });
+  res.redirect(303, '/admin');
+}));
+
+router.post('/inquiries/:id/visit-plan/review', requireAuth, requireRoles('owner', 'manager'), requireCsrf, wrap(async (req, res) => {
+  const id = parseInt(req.params.id, 10) || 0;
+  const r = await db.getInquiry(id);
+  if (!r || r.type !== 'visit') return res.sendStatus(404);
+
+  let extraObj = {};
+  if (r.extra) {
+    try { extraObj = typeof r.extra === 'string' ? JSON.parse(r.extra) : (r.extra || {}); } catch { extraObj = {}; }
+  }
+  const vp = extraObj.visit_plan || {};
+  const review_status = ['approved', 'revision_needed', 'pending_review'].includes(req.body.review_status) ? req.body.review_status : 'approved';
+  const review_note = String(req.body.review_note || '').trim().slice(0, 2000);
+  const reviewerName = req.session.full_name || req.session.username;
+
+  extraObj.visit_plan = { ...vp, review_status, review_note, reviewed_by: reviewerName };
+  await db.updateInquiry(id, {
+    extra: extraObj,
+    manager_inq_unread: false,
+    owner_inq_unread: false,
+    employee_task_unread: Boolean(r.assigned_to),
+  });
+  if (review_note) {
+    await db.addInquiryNote({
+      inquiry_id: id,
+      author_name: reviewerName,
+      author_role: req.session.role,
+      note: `[Visit Plan ${review_status.replace('_', ' ')}]: ${review_note}`,
+    });
+  }
+  await db.logActivity(req.session.username, `visit plan ${review_status}`, 'inquiry', id, review_note.slice(0, 120));
+  res.cookie('ng_flash', `Visit & Visa plan review saved for Project ${r.ref}.`, { ...sec.cookieBase(), sameSite: 'strict', maxAge: 60 * 1000, path: '/admin' });
+  res.redirect(303, '/admin');
 }));
 
 // Progress notes (all roles with access to the inquiry)

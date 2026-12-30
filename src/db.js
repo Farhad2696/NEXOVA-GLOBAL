@@ -278,7 +278,7 @@ if (useSupabase) {
       return normRow(data);
     },
 
-    async updateInquiry(id, { status, notes, priority, assigned_to, follow_up_date, employee_task_unread, manager_inq_unread, owner_inq_unread }) {
+    async updateInquiry(id, { status, notes, priority, assigned_to, follow_up_date, employee_task_unread, manager_inq_unread, owner_inq_unread, extra }) {
       const client = await ensureClient();
       const patch = {};
       if (status !== undefined) patch.status = status;
@@ -289,6 +289,9 @@ if (useSupabase) {
       if (employee_task_unread !== undefined) patch.employee_task_unread = employee_task_unread;
       if (manager_inq_unread !== undefined) patch.manager_inq_unread = manager_inq_unread;
       if (owner_inq_unread !== undefined) patch.owner_inq_unread = owner_inq_unread;
+      if (extra !== undefined) {
+        patch.extra = typeof extra === 'string' ? JSON.parse(extra) : extra;
+      }
       const { error } = await client.from('inquiries').update(patch).eq('id', id);
       if (error) throw new Error('DB updateInquiry failed: ' + error.message);
     },
