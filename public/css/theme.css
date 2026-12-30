@@ -436,3 +436,16 @@ h1, h2, h3, h4, .brand-text, .btn {
 [data-theme="dark"] .section.alt {
   background-color: #0D192B !important;
 }
+
+/* Crisp dark-mode country tags / chips on /markets and inner pages */
+[data-theme="dark"] .tags span,
+[data-theme="dark"] .tag,
+[data-theme="dark"] .chip {
+  background-color: rgba(26, 180, 196, 0.16) !important;
+  color: #E2ECF5 !important;
+  border: 1px solid rgba(26, 180, 196, 0.40) !important;
+}
+[data-theme="dark"] .market-card h2,
+[data-theme="dark"] .market-card h3 {
+  color: #F2F6FA !important;
+}
