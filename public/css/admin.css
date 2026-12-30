@@ -382,3 +382,40 @@ tr:last-child td{border-bottom:0}
 @media (prefers-reduced-motion: reduce) {
   .crm-body .btn, .crm-nav a, .theme-toggle, .crm-sidebar { transition: none; }
 }
+
+/* Crisp white KPI numbers, labels & SVG chart text in Dark Mode (Owner, Manager & Staff) */
+[data-theme="dark"] .kpi-card strong,
+[data-theme="dark"] .kpi-card .kpi-money,
+[data-theme="dark"] .kpi strong,
+[data-theme="dark"] .kpi-val {
+  color: #FFFFFF !important;
+}
+[data-theme="dark"] .kpi-card .kpi-top span,
+[data-theme="dark"] .kpi-card .kpi-top {
+  color: #E2ECF5 !important;
+}
+[data-theme="dark"] .kpi-card small {
+  color: #9FB4CC !important;
+}
+[data-theme="dark"] .kpi-card .icon {
+  color: #1AB4C4;
+}
+[data-theme="dark"] .panel-head a {
+  color: #2BC5D5;
+}
+[data-theme="dark"] .donut-legend b,
+[data-theme="dark"] .donut-legend .leg-name {
+  color: #F2F6FA;
+}
+[data-theme="dark"] .donut-legend small {
+  color: #9FB4CC;
+}
+[data-theme="dark"] .chart-svg .chart-label { fill: #E2ECF5; }
+[data-theme="dark"] .chart-svg .chart-val { fill: #FFFFFF; }
+[data-theme="dark"] .chart-svg .chart-axis,
+[data-theme="dark"] .chart-svg .donut-sub { fill: #9FB4CC; }
+[data-theme="dark"] .chart-svg .donut-total { fill: #FFFFFF; }
+[data-theme="dark"] .chart-svg .chart-track { fill: #1A2D49; }
+[data-theme="dark"] .chart-svg .chart-grid { stroke: rgba(255, 255, 255, 0.12); }
+[data-theme="dark"] .chart-svg .chart-line { stroke: #1AB4C4; }
+[data-theme="dark"] .pill { background-color: #15253D; color: #FFFFFF; border: 1px solid rgba(255, 255, 255, 0.14); }

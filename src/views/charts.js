@@ -31,12 +31,12 @@ function areaChart(points) {
   const gridLines = [0, 0.25, 0.5, 0.75, 1].map((t) => {
     const y = +(padT + ch - t * ch).toFixed(1);
     const v = Math.round(maxVal * t);
-    return `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#e2e8f0" stroke-dasharray="3 3"/><text x="${padL - 8}" y="${y + 4}" text-anchor="end" font-size="11" fill="#64748b">${v}</text>`;
+    return `<line class="chart-grid" x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#e2e8f0" stroke-dasharray="3 3"/><text class="chart-axis" x="${padL - 8}" y="${y + 4}" text-anchor="end" font-size="11" fill="#64748b">${v}</text>`;
   }).join('');
 
   const labelStep = Math.max(1, Math.ceil(coords.length / 6));
   const xLabels = coords.filter((_, i) => i % labelStep === 0 || i === coords.length - 1)
-    .map((c) => `<text x="${c.x}" y="${H - 10}" text-anchor="middle" font-size="11" fill="#64748b">${esc(c.label)}</text>`).join('');
+    .map((c) => `<text class="chart-axis" x="${c.x}" y="${H - 10}" text-anchor="middle" font-size="11" fill="#64748b">${esc(c.label)}</text>`).join('');
 
   const dots = coords.filter((c) => c.value > 0)
     .map((c) => `<circle cx="${c.x}" cy="${c.y}" r="3.5" fill="#14B8C4" stroke="#fff" stroke-width="1.5"><title>${esc(c.label)}: ${c.value}</title></circle>`).join('');
@@ -45,7 +45,7 @@ function areaChart(points) {
     <defs><linearGradient id="ngArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#14B8C4" stop-opacity="0.32"/><stop offset="100%" stop-color="#14B8C4" stop-opacity="0.02"/></linearGradient></defs>
     ${gridLines}
     <path d="${areaD}" fill="url(#ngArea)"/>
-    <path d="${lineD}" fill="none" stroke="#0B1F3A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+    <path class="chart-line" d="${lineD}" fill="none" stroke="#0B1F3A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
     ${dots}
     ${xLabels}
   </svg>`);
@@ -73,8 +73,8 @@ function donutChart(segments, total) {
   return h`<div class="donut-wrap">
     <svg class="donut-svg" viewBox="0 0 ${size} ${size}" width="180" height="180" role="img" aria-label="Enquiries by status">
       ${raw(arcs)}
-      <text x="${cx}" y="${cy - 4}" text-anchor="middle" font-size="26" font-weight="800" fill="#0B1F3A">${total}</text>
-      <text x="${cx}" y="${cy + 16}" text-anchor="middle" font-size="11" fill="#64748b">TOTAL</text>
+      <text class="donut-total" x="${cx}" y="${cy - 4}" text-anchor="middle" font-size="26" font-weight="800" fill="#0B1F3A">${total}</text>
+      <text class="donut-sub" x="${cx}" y="${cy + 16}" text-anchor="middle" font-size="11" fill="#64748b">TOTAL</text>
     </svg>
     <ul class="donut-legend">${legend}</ul>
   </div>`;
@@ -92,10 +92,10 @@ function hbarChart(items, barColor = '#14B8C4') {
     const w = Math.max(4, Math.round((item.value / max) * barMaxW));
     const label = item.label.length > 20 ? item.label.slice(0, 19) + '\u2026' : item.label;
     return `<g>
-      <text x="0" y="${y + 15}" font-size="12" fill="#334155" font-weight="600">${esc(label)}</text>
-      <rect x="${barX}" y="${y + 4}" width="${barMaxW}" height="14" rx="7" fill="#eef2f6"/>
+      <text class="chart-label" x="0" y="${y + 15}" font-size="12" fill="#334155" font-weight="600">${esc(label)}</text>
+      <rect class="chart-track" x="${barX}" y="${y + 4}" width="${barMaxW}" height="14" rx="7" fill="#eef2f6"/>
       <rect x="${barX}" y="${y + 4}" width="${w}" height="14" rx="7" fill="${esc(barColor)}"><title>${esc(item.label)}: ${item.value}</title></rect>
-      <text x="${W - 4}" y="${y + 15}" text-anchor="end" font-size="12" font-weight="700" fill="#0B1F3A">${item.value}</text>
+      <text class="chart-val" x="${W - 4}" y="${y + 15}" text-anchor="end" font-size="12" font-weight="700" fill="#0B1F3A">${item.value}</text>
     </g>`;
   }).join('');
   return raw(`<svg class="chart-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Breakdown chart">${rows}</svg>`);

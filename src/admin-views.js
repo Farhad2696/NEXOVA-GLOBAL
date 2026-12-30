@@ -54,7 +54,7 @@ const themeToggleBtn = () => raw(`<button type="button" class="theme-toggle" dat
 function page(title, content, session, activeNav = '') {
   if (!session) {
     return h`<!DOCTYPE html><html lang="en" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex, nofollow"><title>${title} | NEXOVA GLOBAL</title><link rel="icon" href="/img/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/css/admin.css?v=11"><script src="/js/admin.js?v=6" defer></script></head>
+<meta name="robots" content="noindex, nofollow"><title>${title} | NEXOVA GLOBAL</title><link rel="icon" href="/img/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/css/admin.css?v=12"><script src="/js/admin.js?v=6" defer></script></head>
 <body class="auth-body"><header class="adm-topbar"><strong>NEXOVA GLOBAL | Internal Portal</strong>${themeToggleBtn()}</header>
 <main class="adm-shell">${content}</main></body></html>`.s;
   }
@@ -66,7 +66,7 @@ function page(title, content, session, activeNav = '') {
   const badgeFor = (id) => (id === 'inquiries' ? inqBadge : id === 'quotations' ? quoteBadge : 0);
 
   return h`<!DOCTYPE html><html lang="en" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex, nofollow"><title>${title} | NEXOVA Portal</title><link rel="icon" href="/img/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/css/admin.css?v=11"><script src="/js/admin.js?v=6" defer></script></head>
+<meta name="robots" content="noindex, nofollow"><title>${title} | NEXOVA Portal</title><link rel="icon" href="/img/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/css/admin.css?v=12"><script src="/js/admin.js?v=6" defer></script></head>
 <body class="crm-body">
 <div class="crm-layout">
   <aside class="crm-sidebar" id="crm-sidebar">
