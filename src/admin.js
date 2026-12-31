@@ -103,12 +103,18 @@ const loginForm = (csrf, error) => page('Team Member Login', h`<section class="l
   ${error ? h`<p class="alert" role="alert">${error}</p>` : ''}
   ${config.adminPasswordHash ? '' : h`<p class="alert">Primary Owner login requires <code>ADMIN_PASSWORD_HASH</code> in Environment Variables.</p>`}
   ${db.mode === 'unconfigured' ? h`<p class="alert">Database not connected: add Supabase variables in Vercel Environment Variables.</p>` : ''}
-  <form method="post" action="/admin/login" autocomplete="off"><input type="hidden" name="_csrf" value="${csrf}">
+  <form method="post" action="/admin/login" autocomplete="off" data-login-form><input type="hidden" name="_csrf" value="${csrf}">
     <label>Username<input name="username" required maxlength="64" autocomplete="username"></label>
     <label>Password<input type="password" name="password" required maxlength="200" autocomplete="current-password"></label>
     <button class="btn btn-primary btn-block" type="submit">Login to Portal</button>
   </form>
-</section>`);
+</section>
+<div class="login-loader" id="login-loader" aria-hidden="true" aria-live="polite">
+  <div class="login-loader-card">
+    <iframe class="login-lottie" src="https://lottie.host/embed/e7385feb-e665-4483-9e17-305b37951670/qKtUj5EhVp.lottie" title="Signing in animation" loading="eager" tabindex="-1"></iframe>
+    <p class="login-loader-txt">Signing in to NEXOVA Portal...</p>
+  </div>
+</div>`);
 
 router.get('/login', wrap(async (req, res) => {
   if (await getSession(req)) return res.redirect(303, '/admin');

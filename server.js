@@ -35,9 +35,9 @@ if (config.forceHttps) {
 }
 
 // ---------- Security headers ----------
-const script = ["'self'"]; const connect = ["'self'"]; const frame = ["'none'"]; const img = ["'self'", 'data:'];
+const script = ["'self'"]; const connect = ["'self'"]; const frame = ["https://lottie.host"]; const img = ["'self'", 'data:'];
 if (config.gaId) { script.push('https://www.googletagmanager.com'); connect.push('https://*.google-analytics.com', 'https://*.analytics.google.com', 'https://*.googletagmanager.com'); img.push('https://*.google-analytics.com', 'https://*.googletagmanager.com'); }
-if (config.turnstileSiteKey) { script.push('https://challenges.cloudflare.com'); frame.splice(0, 1, 'https://challenges.cloudflare.com'); }
+if (config.turnstileSiteKey) { script.push('https://challenges.cloudflare.com'); frame.push('https://challenges.cloudflare.com'); }
 app.use(helmet({
   contentSecurityPolicy: {
     useDefaults: false,

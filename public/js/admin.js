@@ -98,4 +98,25 @@
     document.addEventListener('visibilitychange', syncSidebarBadges);
     setInterval(syncSidebarBadges, 12000);
   }
+
+  // Show Lottie animation overlay while signing in on /admin/login
+  var loginForm = document.querySelector('form[data-login-form]');
+  var loginLoader = document.getElementById('login-loader');
+  if (loginForm && loginLoader) {
+    loginForm.addEventListener('submit', function () {
+      var u = loginForm.querySelector('input[name="username"]');
+      var p = loginForm.querySelector('input[name="password"]');
+      if (!u || !p || !u.value.trim() || !p.value) return;
+      loginLoader.classList.add('open');
+      loginLoader.setAttribute('aria-hidden', 'false');
+      var btn = loginForm.querySelector('button[type="submit"]');
+      if (btn) { btn.disabled = true; btn.textContent = 'Signing in...'; }
+    });
+    window.addEventListener('pageshow', function () {
+      loginLoader.classList.remove('open');
+      loginLoader.setAttribute('aria-hidden', 'true');
+      var btn = loginForm.querySelector('button[type="submit"]');
+      if (btn) { btn.disabled = false; btn.textContent = 'Login to Portal'; }
+    });
+  }
 })();
